@@ -1,0 +1,2579 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TETHER — Daily Wikipedia Connection</title>
+    <!-- Inline SVG Favicon: Bespoke TETHER Geometric Mark -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F8F7F4'/%3E%3Cpath d='M9 19 C 13 11, 19 11, 23 19' fill='none' stroke='%23161614' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='19' r='3.5' fill='%23161614'/%3E%3Ccircle cx='24' cy='19' r='4.2' fill='none' stroke='%23C8432B' stroke-width='1.8'/%3E%3Ccircle cx='24' cy='19' r='1.7' fill='%23C8432B'/%3E%3C/svg%3E">
+    <!-- Editorial Typography: Newsreader, Inter, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================================
+           1. DESIGN TOKENS — PAPER (LIGHT) & INK (DARK)
+           ========================================================= */
+        :root,
+        [data-theme="paper"] {
+            --bg-canvas: #F8F7F4;
+            --bg-surface: #FFFFFF;
+            --bg-subtle: #F1EFEA;
+            --bg-hover: #EAE7DF;
+            --border-hairline: #E3E0D8;
+            --border-strong: #CFCBC0;
+            --text-primary: #161614;
+            --text-secondary: #64615B;
+            --text-tertiary: #8E8A82;
+            --accent-cobalt: #1C4ED8;
+            --accent-cobalt-soft: rgba(28, 78, 216, 0.08);
+            --accent-vermilion: #C8432B;
+            --accent-vermilion-soft: rgba(200, 67, 43, 0.08);
+            --accent-forest: #1F7A4C;
+            --accent-forest-soft: rgba(31, 122, 76, 0.09);
+            --shadow-subtle: 0 1px 2px rgba(22, 22, 20, 0.04);
+            --shadow-elevated: 0 12px 32px -8px rgba(22, 22, 20, 0.12), 0 2px 6px rgba(22, 22, 20, 0.05);
+            --foil-highlight: rgba(255, 255, 255, 0.65);
+        }
+
+        [data-theme="ink"] {
+            --bg-canvas: #111110;
+            --bg-surface: #1A1A18;
+            --bg-subtle: #222220;
+            --bg-hover: #2A2A27;
+            --border-hairline: #2B2B28;
+            --border-strong: #3E3E39;
+            --text-primary: #F2F0EA;
+            --text-secondary: #9E9B93;
+            --text-tertiary: #706D66;
+            --accent-cobalt: #5B8DEF;
+            --accent-cobalt-soft: rgba(91, 141, 239, 0.12);
+            --accent-vermilion: #E06C58;
+            --accent-vermilion-soft: rgba(224, 108, 88, 0.12);
+            --accent-forest: #3FA36D;
+            --accent-forest-soft: rgba(63, 163, 109, 0.12);
+            --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.25);
+            --shadow-elevated: 0 16px 40px -8px rgba(0, 0, 0, 0.55);
+            --foil-highlight: rgba(242, 240, 234, 0.22);
+        }
+
+        /* =========================================================
+           2. RESET & BASE TYPOGRAPHY
+           ========================================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.5;
+            min-height: 100vh;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .font-serif {
+            font-family: 'Newsreader', Georgia, serif;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        button {
+            font-family: inherit;
+            color: inherit;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:focus-visible,
+        input:focus-visible {
+            outline: 2px solid var(--accent-cobalt);
+            outline-offset: 2px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-strong);
+            border-radius: 3px;
+        }
+
+        /* =========================================================
+           3. TOP NAVIGATION BAR (56px)
+           ========================================================= */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            height: 56px;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .top-nav-inner {
+            max-width: 1200px;
+            height: 100%;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-wordmark {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-primary);
+        }
+
+        .edition-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            padding: 2px 7px;
+            border: 1px solid var(--border-hairline);
+            border-radius: 4px;
+            background: var(--bg-subtle);
+            white-space: nowrap;
+        }
+
+        /* Segmented Mode Control */
+        .mode-segmented {
+            display: inline-flex;
+            align-items: center;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-hairline);
+            border-radius: 6px;
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .mode-btn {
+            padding: 5px 12px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-radius: 4px;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .mode-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .mode-btn.active {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+        }
+
+        /* =========================================================
+           4. STICKY CONNECTION & TELEMETRY BAR
+           ========================================================= */
+        .telemetry-sticky {
+            position: sticky;
+            top: 56px;
+            z-index: 35;
+            background: var(--bg-canvas);
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .telemetry-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* Route Anchor: FROM ──▶ TO */
+        .route-anchor {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            flex: 1 1 auto;
+            flex-wrap: wrap;
+        }
+
+        .route-node {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .route-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            line-height: 1.1;
+            margin-bottom: 2px;
+        }
+
+        .route-label.target-label {
+            color: var(--accent-vermilion);
+        }
+
+        .route-title-origin {
+            font-family: 'Newsreader', Georgia, serif;
+            font-size: 20px;
+            font-weight: 500;
+            line-height: 1.15;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 240px;
+        }
+
+        .route-bridge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-tertiary);
+            padding: 0 2px;
+        }
+
+        .route-bridge-line {
+            width: 28px;
+            height: 1px;
+            background: var(--border-strong);
+        }
+
+        .route-bridge-step {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+            color: var(--accent-cobalt);
+            background: var(--accent-cobalt-soft);
+            padding: 2px 6px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        .route-target-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 10px 4px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-surface);
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+            text-align: left;
+            max-width: 290px;
+        }
+
+        .route-target-btn:hover {
+            border-color: var(--accent-vermilion);
+            background: var(--accent-vermilion-soft);
+        }
+
+        .route-title-target {
+            font-family: 'Newsreader', Georgia, serif;
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.15;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Vital Telemetry Metrics & Actions */
+        .telemetry-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        .metric-group {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-right: 16px;
+            border-right: 1px solid var(--border-hairline);
+        }
+
+        .metric-cell {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .metric-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+        }
+
+        .metric-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .metric-sub {
+            font-size: 11px;
+            font-weight: 400;
+            color: var(--text-secondary);
+            margin-left: 4px;
+        }
+
+        .metric-value.under-par { color: var(--accent-forest); }
+        .metric-value.over-par { color: var(--accent-vermilion); }
+
+        .telemetry-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid var(--border-hairline);
+            border-radius: 6px;
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background: var(--bg-subtle);
+            border-color: var(--border-strong);
+        }
+
+        .btn-outline:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 6px;
+            background: var(--text-primary);
+            color: var(--bg-surface);
+            transition: opacity 0.15s ease;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.88;
+        }
+
+        /* =========================================================
+           5. INTERACTIVE PATH TRAIL (BREADCRUMB STRIP)
+           ========================================================= */
+        .trail-bar {
+            background: var(--bg-subtle);
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .trail-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .trail-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid transparent;
+        }
+
+        .trail-chip .step-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+            color: var(--text-tertiary);
+        }
+
+        .trail-chip.current {
+            background: var(--bg-surface);
+            border-color: var(--border-hairline);
+            color: var(--accent-cobalt);
+            font-weight: 500;
+        }
+
+        .trail-chip.current .step-num {
+            color: var(--accent-cobalt);
+        }
+
+        .trail-sep {
+            color: var(--text-tertiary);
+            font-size: 11px;
+            user-select: none;
+        }
+
+        /* =========================================================
+           6. MAIN TWO-COLUMN WORKSPACE
+           ========================================================= */
+        .workspace-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 20px 64px;
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            gap: 28px;
+            align-items: start;
+        }
+
+        /* Left Context Column (Sticky on Desktop) */
+        .context-column {
+            position: sticky;
+            top: 172px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .editorial-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: 8px;
+            padding: 18px;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .eyebrow {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .eyebrow-cobalt { color: var(--accent-cobalt); }
+        .eyebrow-vermilion { color: var(--accent-vermilion); }
+
+        .node-title {
+            font-family: 'Newsreader', Georgia, serif;
+            font-size: 26px;
+            font-weight: 500;
+            line-height: 1.18;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .node-desc {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .node-thumb-wrap {
+            width: 100%;
+            height: 156px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-subtle);
+            margin-bottom: 12px;
+        }
+
+        .node-thumb {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .node-extract {
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            max-height: 180px;
+            overflow-y: auto;
+            padding-right: 4px;
+            margin-bottom: 14px;
+        }
+
+        .wiki-ext-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            color: var(--text-tertiary);
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+
+        .wiki-ext-link:hover {
+            color: var(--text-primary);
+        }
+
+        /* Compact Destination Card */
+        .destination-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-left: 3px solid var(--accent-vermilion);
+            border-radius: 8px;
+            padding: 14px 16px;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .dest-title {
+            font-family: 'Newsreader', Georgia, serif;
+            font-size: 19px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .dest-desc {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            line-height: 1.45;
+        }
+
+        .dest-brief-btn {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--accent-vermilion);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .dest-brief-btn:hover {
+            text-decoration: underline;
+        }
+
+        /* Right Workspace Column */
+        .workspace-column {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: 8px;
+            box-shadow: var(--shadow-subtle);
+            overflow: hidden;
+        }
+
+        .workspace-toolbar {
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border-hairline);
+            background: var(--bg-surface);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-wrap {
+            position: relative;
+            flex: 1 1 220px;
+            max-width: 380px;
+        }
+
+        .filter-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-tertiary);
+            pointer-events: none;
+        }
+
+        .filter-input {
+            width: 100%;
+            padding: 7px 78px 7px 32px;
+            font-size: 13px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-hairline);
+            border-radius: 6px;
+            color: var(--text-primary);
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .filter-input:focus {
+            background: var(--bg-surface);
+            border-color: var(--accent-cobalt);
+            outline: none;
+        }
+
+        .filter-meta {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-tertiary);
+        }
+
+        .kbd-hint {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--text-tertiary);
+            border: 1px solid var(--border-strong);
+            border-radius: 3px;
+            padding: 0 4px;
+            line-height: 16px;
+        }
+
+        .workspace-body {
+            padding: 20px;
+            min-height: 460px;
+        }
+
+        /* Link Index View */
+        .link-group {
+            margin-bottom: 24px;
+        }
+
+        .link-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .link-group-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .link-group-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+
+        .link-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .wiki-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            font-size: 13.5px;
+            font-weight: 450;
+            color: var(--text-primary);
+            background: var(--bg-canvas);
+            border: 1px solid var(--border-hairline);
+            border-radius: 5px;
+            text-align: left;
+            transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+        }
+
+        .wiki-link-btn:hover {
+            border-color: var(--accent-cobalt);
+            color: var(--accent-cobalt);
+            background: var(--accent-cobalt-soft);
+        }
+
+        .wiki-link-btn.visited {
+            color: var(--text-tertiary);
+            background: var(--bg-subtle);
+            border-style: dashed;
+        }
+
+        .visited-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--text-tertiary);
+            flex-shrink: 0;
+        }
+
+        /* Section Accordions */
+        .section-accordion {
+            border: 1px solid var(--border-hairline);
+            border-radius: 6px;
+            margin-bottom: 10px;
+            background: var(--bg-surface);
+        }
+
+        .section-accordion summary {
+            list-style: none;
+            padding: 11px 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--text-primary);
+            user-select: none;
+        }
+
+        .section-accordion summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .section-accordion summary:hover {
+            background: var(--bg-subtle);
+        }
+
+        .section-accordion .chevron {
+            transition: transform 0.15s ease;
+            color: var(--text-tertiary);
+        }
+
+        .section-accordion[open] .chevron {
+            transform: rotate(90deg);
+        }
+
+        .section-accordion-body {
+            padding: 12px 14px 14px;
+            border-top: 1px solid var(--border-hairline);
+        }
+
+        /* Article Reader View (Monograph Typography) */
+        .reader-prose {
+            max-width: 66ch;
+            margin: 0 auto;
+            font-size: 16px;
+            line-height: 1.78;
+            color: var(--text-primary);
+        }
+
+        .reader-prose p {
+            margin-bottom: 1.15em;
+        }
+
+        .reader-prose h3 {
+            font-family: 'Newsreader', Georgia, serif;
+            font-size: 21px;
+            font-weight: 500;
+            margin: 1.6em 0 0.6em;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .reader-link {
+            display: inline;
+            padding: 0;
+            color: var(--accent-cobalt);
+            text-decoration: underline;
+            text-decoration-color: rgba(28, 78, 216, 0.35);
+            text-underline-offset: 3px;
+            text-decoration-thickness: 1px;
+            font-weight: 450;
+            transition: text-decoration-color 0.12s ease, background-color 0.12s ease;
+        }
+
+        .reader-link:hover {
+            text-decoration-color: var(--accent-cobalt);
+            background: var(--accent-cobalt-soft);
+            border-radius: 2px;
+        }
+
+        /* Skeleton Loading */
+        @keyframes pulseFade {
+            0%, 100% { opacity: 0.45; }
+            50% { opacity: 0.85; }
+        }
+
+        .skeleton-line {
+            background: var(--bg-subtle);
+            border-radius: 4px;
+            animation: pulseFade 1.4s ease-in-out infinite;
+        }
+
+        /* Error Banner */
+        .error-banner {
+            max-width: 1200px;
+            margin: 16px auto 0;
+            padding: 12px 20px;
+            background: var(--accent-vermilion-soft);
+            border: 1px solid var(--accent-vermilion);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        /* =========================================================
+           7. MODALS & COLLECTIBLE FLEX PLATE
+           ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(22, 22, 20, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .modal-panel {
+            width: 100%;
+            max-width: 480px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: 10px;
+            box-shadow: var(--shadow-elevated);
+            overflow: hidden;
+        }
+
+        .modal-panel.wide {
+            max-width: 640px;
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-hairline);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-family: 'Newsreader', Georgia, serif;
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .modal-body {
+            padding: 20px;
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+
+        /* Collectible Completion Plate (Physical Embossed Print Feel) */
+        .plate-stage {
+            perspective: 1100px;
+        }
+
+        .flex-plate {
+            position: relative;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: var(--shadow-elevated);
+            transform-style: preserve-3d;
+            transition: transform 0.14s ease-out;
+            overflow: hidden;
+        }
+
+        .flex-plate.seal-foil {
+            border-width: 1.5px;
+        }
+
+        .flex-plate.seal-krillion {
+            border-color: var(--accent-vermilion);
+        }
+
+        .plate-sheen {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            background: radial-gradient(
+                circle at var(--mx, 50%) var(--my, 50%),
+                var(--foil-highlight) 0%,
+                rgba(28, 78, 216, 0.08) 30%,
+                rgba(200, 67, 43, 0.07) 55%,
+                transparent 75%
+            );
+            transition: opacity 0.2s ease;
+        }
+
+        .flex-plate.seal-foil:hover .plate-sheen {
+            opacity: 1;
+        }
+
+        .seal-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border-strong);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            background: var(--bg-subtle);
+        }
+
+        .seal-badge.rare { border-color: var(--accent-cobalt); color: var(--accent-cobalt); background: var(--accent-cobalt-soft); }
+        .seal-badge.exceptional { border-color: var(--accent-forest); color: var(--accent-forest); background: var(--accent-forest-soft); }
+        .seal-badge.apex { border-color: var(--accent-vermilion); color: var(--accent-vermilion); background: var(--accent-vermilion-soft); }
+        .seal-badge.krillion {
+            border-color: var(--text-primary);
+            background: var(--text-primary);
+            color: var(--bg-surface);
+        }
+
+        .dial-box {
+            padding: 20px;
+            border: 1px solid var(--border-hairline);
+            border-radius: 6px;
+            background: var(--bg-subtle);
+            text-align: center;
+            margin: 16px 0;
+        }
+
+        .dial-readout {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-primary);
+        }
+
+        /* Autocomplete Dropdown */
+        .ac-wrap {
+            position: relative;
+        }
+
+        .ac-input {
+            width: 100%;
+            padding: 9px 12px;
+            font-size: 14px;
+            border: 1px solid var(--border-hairline);
+            border-radius: 6px;
+            background: var(--bg-canvas);
+            color: var(--text-primary);
+        }
+
+        .ac-dropdown {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            z-index: 20;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            box-shadow: var(--shadow-elevated);
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .ac-item {
+            width: 100%;
+            text-align: left;
+            padding: 8px 12px;
+            font-size: 13.5px;
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .ac-item:last-child { border-bottom: none; }
+        .ac-item:hover { background: var(--bg-subtle); color: var(--accent-cobalt); }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 80;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast-item {
+            background: var(--text-primary);
+            color: var(--bg-surface);
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: var(--shadow-elevated);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        /* =========================================================
+           8. RESPONSIVE ADAPTATIONS
+           ========================================================= */
+        @media (max-width: 900px) {
+            .workspace-container {
+                grid-template-columns: 1fr;
+                gap: 16px;
+                padding: 16px 14px 48px;
+            }
+            .context-column {
+                position: static;
+            }
+            .telemetry-inner {
+                padding: 10px 14px;
+                gap: 10px;
+            }
+            .metric-group {
+                padding-right: 10px;
+                gap: 12px;
+            }
+            .route-title-origin,
+            .route-title-target {
+                font-size: 17px;
+                max-width: 160px;
+            }
+            .top-nav-inner {
+                padding: 0 14px;
+            }
+            .edition-tag {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- =========================================================
+         TOP NAVIGATION BAR (56px)
+         ========================================================= -->
+    <header class="top-nav">
+        <div class="top-nav-inner">
+            <!-- Left: Bespoke TETHER Mark + Wordmark + Edition -->
+            <div class="brand-group">
+                <svg width="28" height="20" viewBox="0 0 28 20" fill="none" aria-hidden="true">
+                    <path d="M5.5 13 C 9.5 4.5, 18.5 4.5, 22.5 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="4.5" cy="13.5" r="3" fill="currentColor"/>
+                    <circle cx="23.5" cy="13.5" r="3.6" stroke="var(--accent-vermilion)" stroke-width="1.5"/>
+                    <circle cx="23.5" cy="13.5" r="1.4" fill="var(--accent-vermilion)"/>
+                </svg>
+                <span class="brand-wordmark">TETHER</span>
+                <span id="navEditionBadge" class="edition-tag">NO. 001</span>
+            </div>
+
+            <!-- Center: Segmented Mode Control -->
+            <nav class="mode-segmented" aria-label="Game Mode">
+                <button id="modeDailyBtn" class="mode-btn active" onclick="switchMode('daily')">Daily</button>
+                <button id="modeRandomBtn" class="mode-btn" onclick="switchMode('random')">Random</button>
+                <button id="modeCustomBtn" class="mode-btn" onclick="openCustomModal()">Custom</button>
+            </nav>
+
+            <!-- Right: How to Play, Vault, Audio, Theme -->
+            <div class="nav-actions">
+                <button class="icon-btn" onclick="openHelpModal()" title="How to Play" aria-label="How to Play">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </button>
+                <button class="icon-btn" onclick="openVaultModal()" title="Vault & Statistics" aria-label="Vault & Statistics">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                    </svg>
+                </button>
+                <button id="audioToggleBtn" class="icon-btn" onclick="toggleAudio()" title="Toggle Sound" aria-label="Toggle Sound">
+                    <svg id="audioOnSvg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    </svg>
+                    <svg id="audioOffSvg" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+                    </svg>
+                </button>
+                <button id="themeToggleBtn" class="icon-btn" onclick="toggleTheme()" title="Switch Paper / Ink Theme" aria-label="Switch Theme">
+                    <svg id="themeMoonSvg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                    <svg id="themeSunSvg" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         STICKY CONNECTION & VITAL TELEMETRY BAR
+         ========================================================= -->
+    <section class="telemetry-sticky" aria-label="Route and Telemetry">
+        <div class="telemetry-inner">
+            <!-- Defined Connection Anchor -->
+            <div class="route-anchor">
+                <div class="route-node">
+                    <span class="route-label">From</span>
+                    <span id="hudOriginTitle" class="route-title-origin">Ancient Rome</span>
+                </div>
+
+                <div class="route-bridge" aria-hidden="true">
+                    <span class="route-bridge-line"></span>
+                    <span id="hudBridgeStep" class="route-bridge-step">Start</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </div>
+
+                <button class="route-target-btn" onclick="openTargetBriefModal()" title="Inspect Target Brief">
+                    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" style="flex-shrink:0">
+                        <circle cx="10" cy="10" r="7.5" stroke="var(--accent-vermilion)" stroke-width="1.6"/>
+                        <circle cx="10" cy="10" r="3" fill="var(--accent-vermilion)"/>
+                    </svg>
+                    <div class="route-node">
+                        <span class="route-label target-label">To · Target Brief</span>
+                        <span id="hudTargetTitle" class="route-title-target">Wi-Fi</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Live Telemetry & Controls -->
+            <div class="telemetry-right">
+                <div class="metric-group">
+                    <div class="metric-cell">
+                        <span class="metric-label">Steps</span>
+                        <div class="metric-value" id="hudStepsWrap">
+                            <span id="hudSteps">0</span><span class="metric-sub" id="hudPar">PAR 4</span>
+                        </div>
+                    </div>
+                    <div class="metric-cell">
+                        <span class="metric-label">Time</span>
+                        <div class="metric-value" id="hudTimer">00:00</div>
+                    </div>
+                </div>
+
+                <div class="telemetry-actions">
+                    <button id="undoBtn" class="btn-outline" onclick="undoStep()" disabled title="Step back one article">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+                        </svg>
+                        Undo
+                    </button>
+                    <button class="btn-outline" onclick="resetPuzzle()" title="Restart current puzzle">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><polyline points="3 3 3 8 8 8"/>
+                        </svg>
+                        Reset
+                    </button>
+                    <button id="newRandomBtn" class="btn-outline hidden" onclick="startRandomPuzzle()" title="Load a new random pairing">
+                        New Pair
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Path Trail (Breadcrumb Strip) -->
+        <div class="trail-bar">
+            <div id="pathTrail" class="trail-inner" aria-label="Visited Path">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Network Error Banner -->
+    <div id="networkErrorBanner" class="error-banner hidden">
+        <span>Unable to reach Wikipedia right now. Check your connection and retry.</span>
+        <button class="btn-outline" onclick="retryLoad()">Retry</button>
+    </div>
+
+    <!-- =========================================================
+         MAIN TWO-COLUMN WORKSPACE
+         ========================================================= -->
+    <main class="workspace-container">
+
+        <!-- Left Context Column (320px Sticky) -->
+        <aside class="context-column">
+            <!-- Current Node Card -->
+            <div class="editorial-card">
+                <div class="eyebrow">
+                    <span class="eyebrow-cobalt" id="currentNodeStepLabel">CURRENT NODE · STEP 0</span>
+                    <span id="currentNodeLinkCount" class="font-mono"></span>
+                </div>
+
+                <!-- Skeleton -->
+                <div id="contextSkeleton" class="hidden">
+                    <div class="skeleton-line" style="height:28px; width:75%; margin-bottom:8px;"></div>
+                    <div class="skeleton-line" style="height:14px; width:55%; margin-bottom:14px;"></div>
+                    <div class="skeleton-line" style="height:140px; width:100%; margin-bottom:14px;"></div>
+                    <div class="skeleton-line" style="height:13px; width:100%; margin-bottom:6px;"></div>
+                    <div class="skeleton-line" style="height:13px; width:90%;"></div>
+                </div>
+
+                <!-- Loaded Context -->
+                <div id="contextContent">
+                    <h1 id="currentNodeTitle" class="node-title">Loading...</h1>
+                    <p id="currentNodeDesc" class="node-desc"></p>
+                    <div id="currentNodeThumbWrap" class="node-thumb-wrap hidden">
+                        <img id="currentNodeThumb" class="node-thumb" src="" alt="">
+                    </div>
+                    <p id="currentNodeExtract" class="node-extract"></p>
+                    <a id="currentNodeWikiLink" href="#" target="_blank" rel="noopener noreferrer" class="wiki-ext-link">
+                        Open on Wikipedia
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Persistent Compact Destination Card -->
+            <div class="destination-card">
+                <div class="eyebrow">
+                    <span class="eyebrow-vermilion">DESTINATION</span>
+                </div>
+                <div id="destCardTitle" class="dest-title">Wi-Fi</div>
+                <p id="destCardDesc" class="dest-desc">Loading destination brief...</p>
+                <button class="dest-brief-btn" onclick="openTargetBriefModal()">
+                    View Target Brief
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Right Fluid Workspace Column -->
+        <section class="workspace-column">
+            <div class="workspace-toolbar">
+                <!-- View Switcher -->
+                <div class="mode-segmented" role="tablist">
+                    <button id="viewIndexBtn" class="mode-btn active" onclick="setWorkspaceView('index')" role="tab">Link Index</button>
+                    <button id="viewReaderBtn" class="mode-btn" onclick="setWorkspaceView('reader')" role="tab">Article Reader</button>
+                </div>
+
+                <!-- Filter & Sort (Index View) -->
+                <div id="indexControls" style="display:flex; align-items:center; gap:8px; flex:1; justify-content:flex-end; flex-wrap:wrap;">
+                    <div class="filter-wrap">
+                        <svg class="filter-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input id="linkFilterInput" class="filter-input" type="text" placeholder="Filter links..." oninput="handleFilterInput(this.value)">
+                        <div class="filter-meta">
+                            <span id="filterMatchCount" class="filter-count"></span>
+                            <span id="filterKbdHint" class="kbd-hint">/</span>
+                        </div>
+                    </div>
+                    <button id="sortToggleBtn" class="btn-outline font-mono" style="font-size:11.5px;" onclick="toggleSortMode()">
+                        By Section
+                    </button>
+                </div>
+            </div>
+
+            <div class="workspace-body">
+                <!-- Loading Skeleton -->
+                <div id="workspaceSkeleton" class="hidden">
+                    <div class="skeleton-line" style="height:14px; width:160px; margin-bottom:14px;"></div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px;">
+                        <div class="skeleton-line" style="height:32px; width:110px;"></div>
+                        <div class="skeleton-line" style="height:32px; width:145px;"></div>
+                        <div class="skeleton-line" style="height:32px; width:95px;"></div>
+                        <div class="skeleton-line" style="height:32px; width:160px;"></div>
+                        <div class="skeleton-line" style="height:32px; width:125px;"></div>
+                        <div class="skeleton-line" style="height:32px; width:140px;"></div>
+                    </div>
+                    <div class="skeleton-line" style="height:42px; width:100%; margin-bottom:10px;"></div>
+                    <div class="skeleton-line" style="height:42px; width:100%; margin-bottom:10px;"></div>
+                </div>
+
+                <!-- View 1: Link Index -->
+                <div id="linkIndexView"></div>
+
+                <!-- View 2: Article Reader -->
+                <article id="articleReaderView" class="reader-prose hidden"></article>
+            </div>
+        </section>
+    </main>
+
+    <!-- =========================================================
+         MODAL: TARGET BRIEF
+         ========================================================= -->
+    <div id="targetBriefModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('targetBriefModal')">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                        <circle cx="10" cy="10" r="7.5" stroke="var(--accent-vermilion)" stroke-width="1.6"/>
+                        <circle cx="10" cy="10" r="3" fill="var(--accent-vermilion)"/>
+                    </svg>
+                    <h2 class="modal-title">Target Brief</h2>
+                </div>
+                <button class="icon-btn" onclick="closeModal('targetBriefModal')" aria-label="Close">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="briefThumbWrap" class="node-thumb-wrap hidden" style="height:180px;">
+                    <img id="briefThumb" class="node-thumb" src="" alt="">
+                </div>
+                <h3 id="briefTitle" class="font-serif" style="font-size:24px; font-weight:600; margin-bottom:4px;">Wi-Fi</h3>
+                <p id="briefDesc" style="font-size:13px; color:var(--accent-vermilion); margin-bottom:12px;"></p>
+                <p id="briefExtract" style="font-size:14.5px; line-height:1.65; color:var(--text-secondary);"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL: VICTORY & COLLECTIBLE FLEX PLATE
+         ========================================================= -->
+    <div id="victoryModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('victoryModal')">
+        <div style="width:100%; max-width:500px; display:flex; flex-direction:column; gap:14px;">
+
+            <!-- Phase 1: Mechanical Appraisal Dial -->
+            <div id="appraisalStage" class="modal-panel hidden">
+                <div class="modal-body" style="text-align:center; padding:32px 24px;">
+                    <div class="font-mono" style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent-forest); margin-bottom:6px;">
+                        CONNECTION VERIFIED
+                    </div>
+                    <h2 class="font-serif" style="font-size:24px; font-weight:500;">Appraising Route Distinctiveness</h2>
+                    <div class="dial-box">
+                        <div id="dialReadout" class="dial-readout">STANDARD</div>
+                    </div>
+                    <p style="font-size:12.5px; color:var(--text-secondary);">Evaluating par efficiency and path rarity</p>
+                </div>
+            </div>
+
+            <!-- Phase 2: Museum-Grade Completion Plate -->
+            <div id="plateStage" class="plate-stage hidden">
+                <div id="flexPlate" class="flex-plate">
+                    <div class="plate-sheen"></div>
+
+                    <!-- Plate Header -->
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; position:relative; z-index:2;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <svg width="24" height="17" viewBox="0 0 28 20" fill="none">
+                                <path d="M5.5 13 C 9.5 4.5, 18.5 4.5, 22.5 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                                <circle cx="4.5" cy="13.5" r="3" fill="currentColor"/>
+                                <circle cx="23.5" cy="13.5" r="3.6" stroke="var(--accent-vermilion)" stroke-width="1.5"/>
+                                <circle cx="23.5" cy="13.5" r="1.4" fill="var(--accent-vermilion)"/>
+                            </svg>
+                            <span class="brand-wordmark" style="font-size:12px;">TETHER</span>
+                            <span id="plateEdition" class="edition-tag">NO. 001</span>
+                        </div>
+                        <span id="plateSealBadge" class="seal-badge">STANDARD · 1 IN 3</span>
+                    </div>
+
+                    <!-- Route Header -->
+                    <div style="text-align:center; padding:14px 0 18px; border-top:1px solid var(--border-hairline); border-bottom:1px solid var(--border-hairline); margin-bottom:18px; position:relative; z-index:2;">
+                        <div id="plateRouteText" class="font-serif" style="font-size:24px; font-weight:600; line-height:1.25;">
+                            Ancient Rome <span style="color:var(--text-tertiary); font-weight:400; margin:0 6px;">──▶</span> Wi-Fi
+                        </div>
+                    </div>
+
+                    <!-- Metrics Row -->
+                    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:18px; position:relative; z-index:2;">
+                        <div style="padding:10px; border:1px solid var(--border-hairline); border-radius:6px; background:var(--bg-canvas); text-align:center;">
+                            <div class="metric-label">Steps / Par</div>
+                            <div id="plateSteps" class="font-mono" style="font-size:17px; font-weight:600; margin-top:2px;">3 / 4</div>
+                        </div>
+                        <div style="padding:10px; border:1px solid var(--border-hairline); border-radius:6px; background:var(--bg-canvas); text-align:center;">
+                            <div class="metric-label">Time</div>
+                            <div id="plateTime" class="font-mono" style="font-size:17px; font-weight:600; margin-top:2px;">00:38</div>
+                        </div>
+                        <div style="padding:10px; border:1px solid var(--border-hairline); border-radius:6px; background:var(--bg-canvas); text-align:center;">
+                            <div class="metric-label">Odds</div>
+                            <div id="plateOdds" class="font-mono" style="font-size:15px; font-weight:600; margin-top:3px;">1 in 120</div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Path Chain -->
+                    <div style="padding:12px; border:1px solid var(--border-hairline); border-radius:6px; background:var(--bg-canvas); position:relative; z-index:2;">
+                        <div class="eyebrow" style="margin-bottom:6px;">
+                            <span>VERIFIED CHAIN</span>
+                            <span id="plateMovesNote"></span>
+                        </div>
+                        <div id="platePathChain" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:12.5px; line-height:1.5;"></div>
+                    </div>
+                </div>
+
+                <!-- Share & Actions -->
+                <div class="editorial-card" style="padding:14px 16px; display:flex; flex-direction:column; gap:12px;">
+                    <label style="display:flex; align-items:center; justify-content:space-between; font-size:13px; color:var(--text-secondary); cursor:pointer;">
+                        <span>Include full article path when copying</span>
+                        <input id="includePathToggle" type="checkbox" style="width:16px; height:16px; accent-color:var(--accent-cobalt);">
+                    </label>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn-primary" style="flex:1;" onclick="copyFlexCard()">Copy Flex Card</button>
+                        <button class="btn-outline" style="flex:1; justify-content:center;" onclick="closeModal('victoryModal'); startRandomPuzzle();">Next Random</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL: CUSTOM DUEL BUILDER
+         ========================================================= -->
+    <div id="customModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('customModal')">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <h2 class="modal-title">Custom Duel</h2>
+                <button class="icon-btn" onclick="closeModal('customModal')" aria-label="Close">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body" style="display:flex; flex-direction:column; gap:16px;">
+                <p style="font-size:13.5px; color:var(--text-secondary);">Choose any two Wikipedia articles to create a custom route or share a direct challenge link.</p>
+
+                <div class="ac-wrap">
+                    <label class="metric-label" style="display:block; margin-bottom:6px;">Origin Article</label>
+                    <input id="customStartInput" class="ac-input" type="text" autocomplete="off" placeholder="e.g. Ancient Rome" oninput="handleAutocomplete('start', this.value)">
+                    <div id="customStartList" class="ac-dropdown hidden"></div>
+                </div>
+
+                <div class="ac-wrap">
+                    <label class="metric-label" style="display:block; margin-bottom:6px; color:var(--accent-vermilion);">Target Article</label>
+                    <input id="customTargetInput" class="ac-input" type="text" autocomplete="off" placeholder="e.g. Wi-Fi" oninput="handleAutocomplete('target', this.value)">
+                    <div id="customTargetList" class="ac-dropdown hidden"></div>
+                </div>
+
+                <div style="display:flex; gap:8px; padding-top:4px;">
+                    <button class="btn-primary" style="flex:1;" onclick="launchCustomDuel()">Start Duel</button>
+                    <button class="btn-outline" onclick="copyCustomUrl()">Copy Challenge URL</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL: VAULT (EDITORIAL LEDGER)
+         ========================================================= -->
+    <div id="vaultModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('vaultModal')">
+        <div class="modal-panel wide">
+            <div class="modal-header">
+                <h2 class="modal-title">Vault &amp; Ledger</h2>
+                <button class="icon-btn" onclick="closeModal('vaultModal')" aria-label="Close">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body" style="display:flex; flex-direction:column; gap:20px;">
+                <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;">
+                    <div style="padding:12px; border:1px solid var(--border-hairline); border-radius:6px; background:var(--bg-canvas); text-align:center;">
+                        <div class="metric-label">Daily Streak</div>
+                        <div id="vaultStreak" class="font-mono" style="font-size:20px; font-weight:600; margin-top:4px;">0</div>
+                    </div>
+                    <div style="padding:12px; border:1px solid var(--border-hairline); border-radius:6px; background:var(--bg-canvas); text-align:center;">
+                        <div class="metric-label">Completed</div>
+                        <div id="vaultTotal" class="font-mono" style="font-size:20px; font-weight:600; margin-top:4px;">0</div>
+                    </div>
+                    <div style="padding:12px; border:1px solid var(--border-hairline); border-radius:6px; background:var(--bg-canvas); text-align:center;">
+                        <div class="metric-label">Avg vs Par</div>
+                        <div id="vaultAvgPar" class="font-mono" style="font-size:20px; font-weight:600; margin-top:4px;">—</div>
+                    </div>
+                    <div style="padding:12px; border:1px solid var(--border-hairline); border-radius:6px; background:var(--bg-canvas); text-align:center;">
+                        <div class="metric-label">Next Daily</div>
+                        <div id="vaultCountdown" class="font-mono" style="font-size:15px; font-weight:600; margin-top:7px;">--:--:--</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="eyebrow" style="margin-bottom:10px;"><span>COMPLETED ROUTES</span></div>
+                    <div id="vaultLedgerList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL: HOW TO PLAY
+         ========================================================= -->
+    <div id="helpModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('helpModal')">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <h2 class="modal-title">How to Play TETHER</h2>
+                <button class="icon-btn" onclick="closeModal('helpModal')" aria-label="Close">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body" style="display:flex; flex-direction:column; gap:14px; font-size:14px; color:var(--text-secondary); line-height:1.6;">
+                <p>Connect the <strong style="color:var(--text-primary);">Origin</strong> Wikipedia article to the <strong style="color:var(--accent-vermilion);">Target</strong> article in as few hops as possible, aiming to meet or beat <strong style="color:var(--text-primary);">Par</strong>.</p>
+                <p>Navigate using either the structured <strong style="color:var(--text-primary);">Link Index</strong> (grouped into Lead Connections and Wikipedia Sections) or the clean <strong style="color:var(--text-primary);">Article Reader</strong>.</p>
+                <p>The clock starts automatically on your first hop, giving you time to inspect the opening page. Press <span class="kbd-hint">/</span> at any time to filter links on the current page, and <span class="kbd-hint">Esc</span> to clear.</p>
+                <p>Every completed route is appraised for distinctiveness and par efficiency—ranging from <em>Standard</em> up to the elusive <em>1-in-a-Krillion</em> seal.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         APPLICATION SCRIPT
+         ========================================================= -->
+    <script>
+        /* =========================================================
+           1. CURATED PUZZLES (32 INTELLECTUAL PAIRINGS)
+           Index 0 maps to 2026-12-13: Ancient Rome -> Wi-Fi (Par 4)
+           ========================================================= */
+        const PUZZLES = [
+            { start: "Ancient Rome", target: "Wi-Fi", par: 4 },
+            { start: "Cleopatra", target: "Minecraft", par: 4 },
+            { start: "Origami", target: "James Webb Space Telescope", par: 4 },
+            { start: "Vikings", target: "Bluetooth", par: 3 },
+            { start: "Coffee", target: "French Revolution", par: 3 },
+            { start: "Silk Road", target: "Semiconductor", par: 4 },
+            { start: "Ludwig van Beethoven", target: "MP3", par: 4 },
+            { start: "Sourdough", target: "Penicillin", par: 4 },
+            { start: "Chess", target: "Alan Turing", par: 3 },
+            { start: "Printing press", target: "Internet meme", par: 4 },
+            { start: "Samurai", target: "Fax", par: 4 },
+            { start: "Volcano", target: "Frankenstein", par: 3 },
+            { start: "Photosynthesis", target: "Bitcoin", par: 4 },
+            { start: "Black hole", target: "Taylor Swift", par: 4 },
+            { start: "Nikola Tesla", target: "Pikachu", par: 4 },
+            { start: "Marie Curie", target: "Lego", par: 4 },
+            { start: "Leonardo da Vinci", target: "YouTube", par: 4 },
+            { start: "Apollo 11", target: "Sushi", par: 4 },
+            { start: "William Shakespeare", target: "Mars", par: 3 },
+            { start: "Albert Einstein", target: "Super Mario", par: 4 },
+            { start: "Pyramids of Giza", target: "Internet", par: 4 },
+            { start: "Octopus", target: "Hollywood", par: 4 },
+            { start: "Mount Everest", target: "Chocolate", par: 4 },
+            { start: "Isaac Newton", target: "Harry Potter", par: 4 },
+            { start: "Charles Darwin", target: "Skateboarding", par: 4 },
+            { start: "Socrates", target: "Star Wars", par: 4 },
+            { start: "Great Wall of China", target: "Netflix", par: 4 },
+            { start: "Antarctica", target: "Taco", par: 4 },
+            { start: "Galileo Galilei", target: "Anime", par: 4 },
+            { start: "Industrial Revolution", target: "Emoji", par: 4 },
+            { start: "Vincent van Gogh", target: "NASA", par: 4 },
+            { start: "Stonehenge", target: "Artificial intelligence", par: 4 }
+        ];
+
+        const EXCLUDED_NS = [
+            'file:', 'category:', 'help:', 'wikipedia:', 'portal:', 'special:',
+            'template:', 'talk:', 'user:', 'module:', 'draft:', 'timedtext:',
+            'mediawiki:', 'book:', 'mos:', 'template talk:', 'user talk:'
+        ];
+
+        const STORAGE_KEY = 'tether_v1_ledger';
+
+        /* =========================================================
+           2. APPLICATION STATE
+           ========================================================= */
+        let state = {
+            mode: 'daily',
+            editionLabel: 'NO. 001',
+            originTitle: '',
+            targetTitle: '',
+            targetCanonical: '',
+            targetBrief: { title: '', description: '', extract: '', thumbnail: null },
+            par: 4,
+            path: [],
+            visitedSet: new Set(),
+            totalMoves: 0,
+            undoCount: 0,
+            timerStarted: false,
+            startTimestamp: null,
+            elapsedSeconds: 0,
+            timerId: null,
+            won: false,
+            workspaceView: 'index', // 'index' | 'reader'
+            sortMode: 'section',    // 'section' | 'alpha'
+            filterQuery: '',
+            currentArticle: null,
+            audioEnabled: true,
+            lastVictory: null,
+            acTimers: { start: null, target: null }
+        };
+
+        let ledger = loadLedger();
+
+        function loadLedger() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return { streak: 0, completedDailies: {}, runs: [] };
+        }
+
+        function saveLedger() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(ledger));
+            } catch (e) {}
+        }
+
+        /* =========================================================
+           3. SUBTLE TACTILE WEB AUDIO ENGINE
+           ========================================================= */
+        let audioCtx = null;
+
+        function getCtx() {
+            if (!state.audioEnabled) return null;
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playTone(freq, dur, type = 'sine', vol = 0.045, delay = 0) {
+            const ctx = getCtx();
+            if (!ctx) return;
+            const now = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(vol, now + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.015);
+        }
+
+        function sfxClick() { playTone(620, 0.055, 'triangle', 0.04); }
+        function sfxUndo() { playTone(320, 0.065, 'triangle', 0.035); }
+        function sfxDialTick(i) { playTone(440 + (i % 6) * 28, 0.035, 'sine', 0.025); }
+        function sfxComplete() {
+            [440, 554.37, 659.25].forEach((f, i) => playTone(f, 0.28, 'sine', 0.05, i * 0.075));
+        }
+
+        function toggleAudio() {
+            state.audioEnabled = !state.audioEnabled;
+            document.getElementById('audioOnSvg').classList.toggle('hidden', !state.audioEnabled);
+            document.getElementById('audioOffSvg').classList.toggle('hidden', state.audioEnabled);
+            if (state.audioEnabled) sfxClick();
+            showToast(state.audioEnabled ? 'Sound enabled' : 'Sound muted');
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const next = html.getAttribute('data-theme') === 'paper' ? 'ink' : 'paper';
+            html.setAttribute('data-theme', next);
+            document.getElementById('themeMoonSvg').classList.toggle('hidden', next === 'ink');
+            document.getElementById('themeSunSvg').classList.toggle('hidden', next === 'paper');
+            try { localStorage.setItem('tether_theme', next); } catch (e) {}
+        }
+
+        /* =========================================================
+           4. DAILY DETERMINISM (2026-12-13 => Ancient Rome -> Wi-Fi)
+           ========================================================= */
+        function getTodayIso() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getDailyInfo() {
+            // Anchor 2026-12-13 as Edition 42, Index 0 (Ancient Rome -> Wi-Fi)
+            const anchor = new Date(2026, 11, 13);
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const diffDays = Math.round((today - anchor) / 86400000);
+            const idx = ((diffDays % PUZZLES.length) + PUZZLES.length) % PUZZLES.length;
+            const edition = Math.max(1, 42 + diffDays);
+            return { ...PUZZLES[idx], edition, label: `NO. ${String(edition).padStart(3, '0')}` };
+        }
+
+        function updateDailyCountdown() {
+            const now = new Date();
+            const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+            const sec = Math.max(0, Math.floor((tomorrow - now) / 1000));
+            const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+            const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            const el = document.getElementById('vaultCountdown');
+            if (el) el.textContent = `${h}:${m}:${s}`;
+        }
+
+        /* =========================================================
+           5. LIVE WIKIPEDIA API & PARSING
+           ========================================================= */
+        function normTitle(t) {
+            if (!t) return '';
+            try { t = decodeURIComponent(t); } catch (e) {}
+            return t.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+
+        function isSameTitle(a, b) {
+            return normTitle(a).toLowerCase() === normTitle(b).toLowerCase();
+        }
+
+        async function fetchSummaryQuery(title) {
+            const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=extracts|pageimages|description&exintro=1&explaintext=1&pithumbsize=480&redirects=1&format=json&origin=*`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Summary query failed');
+            const data = await res.json();
+            const pages = data?.query?.pages || {};
+            const page = Object.values(pages)[0];
+            if (!page || page.missing !== undefined) throw new Error('Article not found');
+            return {
+                title: normTitle(page.title),
+                description: page.description || 'Wikipedia Article',
+                extract: page.extract || '',
+                thumbnail: page.thumbnail?.source || null
+            };
+        }
+
+        async function fetchParsedArticle(title) {
+            const parseUrl = `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(title)}&prop=text|sections|displaytitle&redirects=1&format=json&origin=*`;
+            const [parseData, summary] = await Promise.all([
+                fetch(parseUrl).then(r => { if (!r.ok) throw new Error('Parse failed'); return r.json(); }),
+                fetchSummaryQuery(title).catch(() => null)
+            ]);
+
+            if (parseData.error || !parseData.parse) {
+                throw new Error(parseData.error?.info || 'Unable to parse article');
+            }
+
+            const canonical = normTitle(parseData.parse.title);
+            const parsed = extractLinksAndProse(parseData.parse.text['*'], canonical);
+
+            return {
+                title: canonical,
+                description: summary?.description || 'Wikipedia Article',
+                extract: summary?.extract || parsed.fallbackExtract,
+                thumbnail: summary?.thumbnail || null,
+                leadLinks: parsed.leadLinks,
+                sections: parsed.sections,
+                allLinks: parsed.allLinks,
+                readerHtml: parsed.readerHtml
+            };
+        }
+
+        function validWikiTarget(href, anchor, currentTitle) {
+            if (!href || !href.startsWith('/wiki/')) return null;
+            if (anchor.classList.contains('new')) return null;
+            const raw = href.slice(6).split('#')[0];
+            if (!raw) return null;
+            const decoded = normTitle(raw);
+            if (!decoded) return null;
+            const lower = decoded.toLowerCase();
+            for (const ns of EXCLUDED_NS) {
+                if (lower.startsWith(ns)) return null;
+            }
+            if (isSameTitle(decoded, currentTitle)) return null;
+            return decoded;
+        }
+
+        function extractLinksAndProse(html, currentTitle) {
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const root = doc.querySelector('.mw-parser-output') || doc.body;
+
+            // Strip noise: infoboxes, navboxes, citations, edit links, tables, metadata
+            root.querySelectorAll(
+                '.infobox, .navbox, .vertical-navbox, .sistersitebox, .reflist, .references, .mw-editsection, sup.reference, .hatnote, .ambox, .metadata, .noprint, style, script, table'
+            ).forEach(el => el.remove());
+
+            const seen = new Set();
+            const leadLinks = [];
+            const sections = {};
+            const allLinks = [];
+            let currentSec = '__LEAD__';
+            const readerBlocks = [];
+
+            for (const el of Array.from(root.children)) {
+                if (el.tagName === 'H2' || el.classList.contains('mw-heading2')) {
+                    const heading = el.textContent.replace(/\[edit\]/gi, '').trim();
+                    if (/^(references|external links|notes|bibliography|further reading|citations|sources)$/i.test(heading)) {
+                        break;
+                    }
+                    if (heading) {
+                        currentSec = heading;
+                        if (readerBlocks.length < 18) {
+                            readerBlocks.push(`<h3>${escapeHtml(heading)}</h3>`);
+                        }
+                    }
+                    continue;
+                }
+
+                el.querySelectorAll('a[href^="/wiki/"]').forEach(a => {
+                    const target = validWikiTarget(a.getAttribute('href'), a, currentTitle);
+                    if (!target) return;
+                    const key = target.toLowerCase();
+                    if (seen.has(key)) return;
+                    seen.add(key);
+                    allLinks.push(target);
+                    if (currentSec === '__LEAD__') {
+                        leadLinks.push(target);
+                    } else {
+                        if (!sections[currentSec]) sections[currentSec] = [];
+                        sections[currentSec].push(target);
+                    }
+                });
+
+                if (el.tagName === 'P' && readerBlocks.length < 18) {
+                    const txt = el.textContent.trim();
+                    if (txt.length > 35) {
+                        const clone = el.cloneNode(true);
+                        clone.querySelectorAll('a').forEach(a => {
+                            const target = validWikiTarget(a.getAttribute('href'), a, currentTitle);
+                            if (target) {
+                                const btn = doc.createElement('button');
+                                btn.className = 'reader-link';
+                                btn.setAttribute('data-wiki-target', target);
+                                btn.textContent = a.textContent;
+                                a.replaceWith(btn);
+                            } else {
+                                const span = doc.createElement('span');
+                                span.textContent = a.textContent;
+                                a.replaceWith(span);
+                            }
+                        });
+                        readerBlocks.push(`<p>${clone.innerHTML}</p>`);
+                    }
+                }
+            }
+
+            Object.keys(sections).forEach(k => { if (!sections[k].length) delete sections[k]; });
+
+            return {
+                leadLinks,
+                sections,
+                allLinks,
+                readerHtml: readerBlocks.join('') || '<p style="color:var(--text-secondary);">No prose paragraphs available for this article. Use the Link Index to navigate.</p>',
+                fallbackExtract: readerBlocks[0] ? readerBlocks[0].replace(/<[^>]+>/g, '').slice(0, 260) : ''
+            };
+        }
+
+        /* =========================================================
+           6. GAME LIFECYCLE & NAVIGATION
+           ========================================================= */
+        async function startGame({ mode, start, target, par, label }) {
+            clearInterval(state.timerId);
+            state.mode = mode;
+            state.editionLabel = label;
+            state.originTitle = normTitle(start);
+            state.targetTitle = normTitle(target);
+            state.targetCanonical = state.targetTitle;
+            state.par = par || 4;
+            state.path = [];
+            state.visitedSet = new Set();
+            state.totalMoves = 0;
+            state.undoCount = 0;
+            state.timerStarted = false;
+            state.elapsedSeconds = 0;
+            state.won = false;
+            state.filterQuery = '';
+
+            document.getElementById('linkFilterInput').value = '';
+            document.getElementById('networkErrorBanner').classList.add('hidden');
+            document.getElementById('navEditionBadge').textContent = label;
+            document.getElementById('hudOriginTitle').textContent = state.originTitle;
+            document.getElementById('hudTargetTitle').textContent = state.targetTitle;
+            document.getElementById('destCardTitle').textContent = state.targetTitle;
+            document.getElementById('hudPar').textContent = `PAR ${state.par}`;
+            document.getElementById('hudTimer').textContent = '00:00';
+            document.getElementById('newRandomBtn').classList.toggle('hidden', mode !== 'random');
+
+            updateModeButtons();
+            loadTargetBrief(state.targetTitle);
+            await navigateTo(state.originTitle, { isStart: true });
+        }
+
+        async function loadTargetBrief(title) {
+            document.getElementById('destCardDesc').textContent = 'Loading destination brief...';
+            try {
+                const brief = await fetchSummaryQuery(title);
+                state.targetCanonical = brief.title;
+                state.targetBrief = brief;
+                document.getElementById('hudTargetTitle').textContent = brief.title;
+                document.getElementById('destCardTitle').textContent = brief.title;
+                document.getElementById('destCardDesc').textContent = brief.description || 'Target Wikipedia Article';
+            } catch (e) {
+                state.targetBrief = { title, description: 'Target Wikipedia Article', extract: 'Reach this article via internal Wikipedia links.', thumbnail: null };
+                document.getElementById('destCardDesc').textContent = 'Target Wikipedia Article';
+            }
+        }
+
+        function startTimerIfNeeded() {
+            if (state.timerStarted || state.won) return;
+            state.timerStarted = true;
+            state.startTimestamp = Date.now();
+            state.timerId = setInterval(() => {
+                if (state.won) return;
+                state.elapsedSeconds = Math.floor((Date.now() - state.startTimestamp) / 1000);
+                document.getElementById('hudTimer').textContent = formatTime(state.elapsedSeconds);
+            }, 1000);
+        }
+
+        async function navigateTo(title, opts = {}) {
+            setLoading(true);
+            document.getElementById('networkErrorBanner').classList.add('hidden');
+            try {
+                const article = await fetchParsedArticle(title);
+                state.currentArticle = article;
+
+                if (opts.isStart) {
+                    state.path = [article.title];
+                    state.originTitle = article.title;
+                    state.visitedSet.add(article.title.toLowerCase());
+                    document.getElementById('hudOriginTitle').textContent = article.title;
+                } else if (!opts.isUndo) {
+                    startTimerIfNeeded();
+                    state.path.push(article.title);
+                    state.visitedSet.add(article.title.toLowerCase());
+                    state.totalMoves += 1;
+                    sfxClick();
+                }
+
+                renderContextColumn();
+                renderPathTrail();
+                updateTelemetry();
+                renderWorkspace();
+
+                if (isSameTitle(article.title, state.targetCanonical) || isSameTitle(article.title, state.targetTitle)) {
+                    triggerVictory();
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById('networkErrorBanner').classList.remove('hidden');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function undoStep() {
+            if (state.path.length <= 1 || state.won) return;
+            state.path.pop();
+            state.undoCount += 1;
+            state.totalMoves += 1;
+            sfxUndo();
+            navigateTo(state.path[state.path.length - 1], { isUndo: true });
+        }
+
+        function resetPuzzle() {
+            startGame({
+                mode: state.mode,
+                start: state.originTitle,
+                target: state.targetCanonical || state.targetTitle,
+                par: state.par,
+                label: state.editionLabel
+            });
+        }
+
+        function retryLoad() {
+            const target = state.path.length ? state.path[state.path.length - 1] : state.originTitle;
+            navigateTo(target, { isStart: state.path.length === 0 });
+        }
+
+        /* =========================================================
+           7. RENDERING UI
+           ========================================================= */
+        function setLoading(isLoading) {
+            document.getElementById('contextSkeleton').classList.toggle('hidden', !isLoading);
+            document.getElementById('contextContent').classList.toggle('hidden', isLoading);
+            document.getElementById('workspaceSkeleton').classList.toggle('hidden', !isLoading);
+            if (isLoading) {
+                document.getElementById('linkIndexView').classList.add('hidden');
+                document.getElementById('articleReaderView').classList.add('hidden');
+            } else {
+                setWorkspaceView(state.workspaceView);
+            }
+        }
+
+        function renderContextColumn() {
+            const art = state.currentArticle;
+            if (!art) return;
+            const step = Math.max(0, state.path.length - 1);
+            document.getElementById('currentNodeStepLabel').textContent = `CURRENT NODE · STEP ${step}`;
+            document.getElementById('currentNodeLinkCount').textContent = `${art.allLinks.length} links`;
+            document.getElementById('currentNodeTitle').textContent = art.title;
+            document.getElementById('currentNodeDesc').textContent = art.description || '';
+            document.getElementById('currentNodeExtract').textContent = art.extract || '';
+            document.getElementById('currentNodeWikiLink').href = `https://en.wikipedia.org/wiki/${encodeURIComponent(art.title.replace(/ /g, '_'))}`;
+
+            const wrap = document.getElementById('currentNodeThumbWrap');
+            const img = document.getElementById('currentNodeThumb');
+            if (art.thumbnail) {
+                img.src = art.thumbnail;
+                img.alt = art.title;
+                wrap.classList.remove('hidden');
+            } else {
+                wrap.classList.add('hidden');
+            }
+
+            // Reset filter on page change
+            state.filterQuery = '';
+            document.getElementById('linkFilterInput').value = '';
+        }
+
+        function renderPathTrail() {
+            const el = document.getElementById('pathTrail');
+            el.innerHTML = state.path.map((title, idx) => {
+                const isLast = idx === state.path.length - 1;
+                const sep = isLast ? '' : '<span class="trail-sep">→</span>';
+                return `<span class="trail-chip ${isLast ? 'current' : ''}"><span class="step-num">${idx}</span>${escapeHtml(title)}</span>${sep}`;
+            }).join('');
+            el.scrollLeft = el.scrollWidth;
+            document.getElementById('undoBtn').disabled = state.path.length <= 1 || state.won;
+        }
+
+        function updateTelemetry() {
+            const steps = Math.max(0, state.path.length - 1);
+            const stepsEl = document.getElementById('hudSteps');
+            const wrapEl = document.getElementById('hudStepsWrap');
+            stepsEl.textContent = steps;
+            wrapEl.className = 'metric-value';
+            if (steps > 0 && steps < state.par) wrapEl.classList.add('under-par');
+            else if (steps > state.par) wrapEl.classList.add('over-par');
+
+            document.getElementById('hudBridgeStep').textContent = steps === 0 ? 'Start' : `Step ${steps}`;
+        }
+
+        function renderWorkspace() {
+            renderLinkIndex();
+            renderArticleReader();
+        }
+
+        function renderLinkIndex() {
+            const art = state.currentArticle;
+            const container = document.getElementById('linkIndexView');
+            if (!art) return;
+
+            const q = state.filterQuery.trim().toLowerCase();
+            const total = art.allLinks.length;
+
+            if (q || state.sortMode === 'alpha') {
+                let filtered = q ? art.allLinks.filter(l => l.toLowerCase().includes(q)) : [...art.allLinks];
+                if (state.sortMode === 'alpha') filtered.sort((a, b) => a.localeCompare(b));
+
+                document.getElementById('filterMatchCount').textContent = `${filtered.length} / ${total}`;
+                document.getElementById('filterKbdHint').classList.toggle('hidden', !!q);
+
+                if (!filtered.length) {
+                    container.innerHTML = `<div style="text-align:center; padding:48px 16px; color:var(--text-secondary); font-size:13.5px;">No links matching "${escapeHtml(state.filterQuery)}" on this page.</div>`;
+                    return;
+                }
+
+                container.innerHTML = `
+                    <div class="link-group">
+                        <div class="link-group-header">
+                            <span class="link-group-title">${q ? 'Filtered Links' : 'All Links (A–Z)'}</span>
+                            <span class="font-mono" style="font-size:11px; color:var(--text-tertiary);">${filtered.length}</span>
+                        </div>
+                        <div class="link-grid">
+                            ${filtered.map(renderLinkButton).join('')}
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            document.getElementById('filterMatchCount').textContent = `${total}`;
+            document.getElementById('filterKbdHint').classList.remove('hidden');
+
+            let html = '';
+            if (art.leadLinks.length) {
+                html += `
+                    <div class="link-group">
+                        <div class="link-group-header">
+                            <span class="link-group-title">Lead Connections</span>
+                            <span class="font-mono" style="font-size:11px; color:var(--text-tertiary);">${art.leadLinks.length}</span>
+                        </div>
+                        <div class="link-grid">
+                            ${art.leadLinks.map(renderLinkButton).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            const secNames = Object.keys(art.sections);
+            if (secNames.length) {
+                html += `<div class="link-group"><div class="link-group-header"><span class="link-group-title">By Section</span><span class="font-mono" style="font-size:11px; color:var(--text-tertiary);">${secNames.length} sections</span></div>`;
+                secNames.forEach((sec) => {
+                    const links = art.sections[sec];
+                    html += `
+                        <details class="section-accordion">
+                            <summary>
+                                <span style="display:flex; align-items:center; gap:8px;">
+                                    <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg>
+                                    ${escapeHtml(sec)}
+                                </span>
+                                <span class="font-mono" style="font-size:11px; color:var(--text-tertiary);">${links.length}</span>
+                            </summary>
+                            <div class="section-accordion-body">
+                                <div class="link-grid">${links.map(renderLinkButton).join('')}</div>
+                            </div>
+                        </details>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            container.innerHTML = html || `<div style="text-align:center; padding:48px 16px; color:var(--text-secondary);">No outbound article links found. Use Undo to step back.</div>`;
+        }
+
+        function renderLinkButton(title) {
+            const visited = state.visitedSet.has(title.toLowerCase());
+            const safe = escapeHtml(title).replace(/'/g, '&#39;');
+            return `<button class="wiki-link-btn ${visited ? 'visited' : ''}" onclick="navigateTo('${safe}')">${visited ? '<span class="visited-dot" title="Visited"></span>' : ''}${escapeHtml(title)}</button>`;
+        }
+
+        function renderArticleReader() {
+            const container = document.getElementById('articleReaderView');
+            if (!state.currentArticle) return;
+            container.innerHTML = state.currentArticle.readerHtml;
+            container.querySelectorAll('.reader-link').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.getAttribute('data-wiki-target');
+                    if (target) navigateTo(target);
+                });
+            });
+        }
+
+        function setWorkspaceView(view) {
+            state.workspaceView = view;
+            const isIndex = view === 'index';
+            document.getElementById('linkIndexView').classList.toggle('hidden', !isIndex);
+            document.getElementById('articleReaderView').classList.toggle('hidden', isIndex);
+            document.getElementById('indexControls').style.display = isIndex ? 'flex' : 'none';
+            document.getElementById('viewIndexBtn').classList.toggle('active', isIndex);
+            document.getElementById('viewReaderBtn').classList.toggle('active', !isIndex);
+        }
+
+        function handleFilterInput(val) {
+            state.filterQuery = val;
+            renderLinkIndex();
+        }
+
+        function toggleSortMode() {
+            state.sortMode = state.sortMode === 'section' ? 'alpha' : 'section';
+            document.getElementById('sortToggleBtn').textContent = state.sortMode === 'section' ? 'By Section' : 'A–Z';
+            renderLinkIndex();
+        }
+
+        function updateModeButtons() {
+            document.getElementById('modeDailyBtn').classList.toggle('active', state.mode === 'daily');
+            document.getElementById('modeRandomBtn').classList.toggle('active', state.mode === 'random');
+            document.getElementById('modeCustomBtn').classList.toggle('active', state.mode === 'custom');
+        }
+
+        /* =========================================================
+           8. VICTORY, RARITY APPRAISAL & COLLECTIBLE PLATE
+           ========================================================= */
+        function appraiseRun() {
+            const steps = Math.max(1, state.path.length - 1);
+            const delta = steps - state.par;
+            const roll = Math.random() * 100;
+
+            // Boosted singularity odds when finishing 2+ steps under par with no undos
+            const krillionChance = (delta <= -2 && state.undoCount === 0) ? 14 : (delta <= -1 ? 3 : 0.6);
+
+            let seal;
+            if (roll < krillionChance) {
+                seal = { id: 'krillion', name: '1-in-a-Krillion', odds: 'Singularity', cls: 'krillion', foil: true };
+            } else if ((delta <= -2 && roll < 45) || roll < 6) {
+                seal = { id: 'apex', name: 'Apex', odds: '1 in 42,000', cls: 'apex', foil: true };
+            } else if ((delta <= -1 && roll < 55) || roll < 16) {
+                seal = { id: 'exceptional', name: 'Exceptional', odds: '1 in 1,400', cls: 'exceptional', foil: true };
+            } else if ((delta <= 0 && state.undoCount === 0) || roll < 36) {
+                seal = { id: 'rare', name: 'Rare', odds: '1 in 120', cls: 'rare', foil: true };
+            } else if (delta <= 1) {
+                seal = { id: 'sharp', name: 'Sharp', odds: '1 in 18', cls: '', foil: false };
+            } else {
+                seal = { id: 'standard', name: 'Standard', odds: '1 in 3', cls: '', foil: false };
+            }
+
+            return {
+                edition: state.editionLabel,
+                origin: state.originTitle,
+                target: state.targetCanonical || state.targetTitle,
+                steps,
+                par: state.par,
+                delta,
+                totalMoves: state.totalMoves,
+                undoCount: state.undoCount,
+                time: formatTime(state.elapsedSeconds),
+                path: [...state.path],
+                seal,
+                date: getTodayIso()
+            };
+        }
+
+        function triggerVictory() {
+            if (state.won) return;
+            state.won = true;
+            clearInterval(state.timerId);
+
+            const result = appraiseRun();
+            state.lastVictory = result;
+
+            // Save to Ledger
+            if (state.mode === 'daily') {
+                const today = getTodayIso();
+                if (!ledger.completedDailies[today]) {
+                    ledger.completedDailies[today] = true;
+                    ledger.streak += 1;
+                }
+            }
+            ledger.runs.unshift(result);
+            if (ledger.runs.length > 40) ledger.runs.pop();
+            saveLedger();
+
+            // Show Modal & 1.2s Mechanical Dial Reveal
+            const modal = document.getElementById('victoryModal');
+            const appraisal = document.getElementById('appraisalStage');
+            const plateStage = document.getElementById('plateStage');
+            const readout = document.getElementById('dialReadout');
+
+            modal.classList.remove('hidden');
+            appraisal.classList.remove('hidden');
+            plateStage.classList.add('hidden');
+
+            const tiers = ['STANDARD', 'SHARP', 'RARE', 'EXCEPTIONAL', 'APEX', '1-IN-A-KRILLION'];
+            let tick = 0;
+            const dialInterval = setInterval(() => {
+                readout.textContent = tiers[tick % tiers.length];
+                sfxDialTick(tick);
+                tick++;
+            }, 105);
+
+            setTimeout(() => {
+                clearInterval(dialInterval);
+                appraisal.classList.add('hidden');
+                populateFlexPlate(result);
+                plateStage.classList.remove('hidden');
+                sfxComplete();
+            }, 1200);
+        }
+
+        function populateFlexPlate(res) {
+            const plate = document.getElementById('flexPlate');
+            plate.className = `flex-plate ${res.seal.foil ? 'seal-foil' : ''} ${res.seal.id === 'krillion' ? 'seal-krillion' : ''}`;
+
+            document.getElementById('plateEdition').textContent = res.edition;
+            const badge = document.getElementById('plateSealBadge');
+            badge.className = `seal-badge ${res.seal.cls}`;
+            badge.textContent = `${res.seal.name} · ${res.seal.odds}`;
+
+            document.getElementById('plateRouteText').innerHTML =
+                `${escapeHtml(res.origin)} <span style="color:var(--text-tertiary); font-weight:400; margin:0 6px;">──▶</span> ${escapeHtml(res.target)}`;
+
+            document.getElementById('plateSteps').textContent = `${res.steps} / ${res.par}`;
+            document.getElementById('plateTime').textContent = res.time;
+            document.getElementById('plateOdds').textContent = res.seal.odds;
+            document.getElementById('plateMovesNote').textContent = res.undoCount > 0 ? `${res.totalMoves} total moves` : 'Clean run';
+
+            document.getElementById('platePathChain').innerHTML = res.path.map((p, i) =>
+                `<span>${escapeHtml(p)}</span>${i < res.path.length - 1 ? '<span style="color:var(--text-tertiary);">→</span>' : ''}`
+            ).join('');
+        }
+
+        function copyFlexCard() {
+            const res = state.lastVictory;
+            if (!res) return;
+            const includePath = document.getElementById('includePathToggle').checked;
+            const parStr = res.delta < 0 ? `${res.delta} under par` : (res.delta === 0 ? 'on par' : `+${res.delta} over par`);
+            const chainDiagram = Array.from({ length: res.steps }, () => '●').join(' ── ') + ' ── ◎';
+
+            const lines = [
+                `TETHER · ${res.edition}`,
+                `${res.origin} ──▶ ${res.target}`,
+                `${chainDiagram}`,
+                `${res.steps} steps (${parStr}) · ${res.time}`,
+                `Seal: ${res.seal.name} (${res.seal.odds})`
+            ];
+            if (includePath) {
+                lines.push(`Route: ${res.path.join(' → ')}`);
+            }
+
+            copyToClipboard(lines.join('\n'));
+            showToast('Flex card copied to clipboard');
+        }
+
+        function initPlateTilt() {
+            const plate = document.getElementById('flexPlate');
+            plate.addEventListener('mousemove', (e) => {
+                if (!plate.classList.contains('seal-foil')) return;
+                const r = plate.getBoundingClientRect();
+                const x = (e.clientX - r.left) / r.width;
+                const y = (e.clientY - r.top) / r.height;
+                plate.style.transform = `rotateX(${(y - 0.5) * -8}deg) rotateY(${(x - 0.5) * 8}deg)`;
+                plate.style.setProperty('--mx', `${x * 100}%`);
+                plate.style.setProperty('--my', `${y * 100}%`);
+            });
+            plate.addEventListener('mouseleave', () => {
+                plate.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            });
+        }
+
+        /* =========================================================
+           9. MODES, MODALS & AUTOCOMPLETE
+           ========================================================= */
+        function switchMode(mode) {
+            if (mode === 'daily') {
+                const daily = getDailyInfo();
+                startGame({ mode: 'daily', start: daily.start, target: daily.target, par: daily.par, label: daily.label });
+            } else if (mode === 'random') {
+                startRandomPuzzle();
+            }
+        }
+
+        function startRandomPuzzle() {
+            const pool = PUZZLES.filter(p => !isSameTitle(p.start, state.originTitle));
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            startGame({ mode: 'random', start: pick.start, target: pick.target, par: pick.par, label: 'RANDOM' });
+        }
+
+        function openTargetBriefModal() {
+            const b = state.targetBrief;
+            document.getElementById('briefTitle').textContent = b.title || state.targetCanonical || state.targetTitle;
+            document.getElementById('briefDesc').textContent = b.description || 'Target Wikipedia Article';
+            document.getElementById('briefExtract').textContent = b.extract || 'Reach this article through internal Wikipedia links.';
+            const wrap = document.getElementById('briefThumbWrap');
+            const img = document.getElementById('briefThumb');
+            if (b.thumbnail) {
+                img.src = b.thumbnail;
+                img.alt = b.title;
+                wrap.classList.remove('hidden');
+            } else {
+                wrap.classList.add('hidden');
+            }
+            document.getElementById('targetBriefModal').classList.remove('hidden');
+        }
+
+        function openCustomModal() {
+            document.getElementById('customModal').classList.remove('hidden');
+            document.getElementById('customStartInput').focus();
+        }
+
+        function openHelpModal() {
+            document.getElementById('helpModal').classList.remove('hidden');
+        }
+
+        function openVaultModal() {
+            document.getElementById('vaultStreak').textContent = ledger.streak;
+            document.getElementById('vaultTotal').textContent = ledger.runs.length;
+            if (ledger.runs.length) {
+                const avg = ledger.runs.reduce((acc, r) => acc + r.delta, 0) / ledger.runs.length;
+                document.getElementById('vaultAvgPar').textContent = avg > 0 ? `+${avg.toFixed(1)}` : avg.toFixed(1);
+            } else {
+                document.getElementById('vaultAvgPar').textContent = '—';
+            }
+
+            const list = document.getElementById('vaultLedgerList');
+            if (!ledger.runs.length) {
+                list.innerHTML = `<div style="padding:24px; text-align:center; color:var(--text-tertiary); font-size:13px; border:1px dashed var(--border-hairline); border-radius:6px;">No completed routes recorded yet.</div>`;
+            } else {
+                list.innerHTML = ledger.runs.map(r => `
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border:1px solid var(--border-hairline); border-radius:6px; background:var(--bg-canvas); flex-wrap:wrap;">
+                        <div style="min-width:0;">
+                            <div class="font-serif" style="font-size:15.5px; font-weight:500;">${escapeHtml(r.origin)} → ${escapeHtml(r.target)}</div>
+                            <div class="font-mono" style="font-size:11px; color:var(--text-tertiary);">${escapeHtml(r.edition)} · ${r.steps}/${r.par} steps · ${r.time}</div>
+                        </div>
+                        <span class="seal-badge ${r.seal.cls}">${escapeHtml(r.seal.name)}</span>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('vaultModal').classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function handleAutocomplete(which, val) {
+            const list = document.getElementById(which === 'start' ? 'customStartList' : 'customTargetList');
+            clearTimeout(state.acTimers[which]);
+            if (!val || val.trim().length < 2) {
+                list.classList.add('hidden');
+                return;
+            }
+            state.acTimers[which] = setTimeout(async () => {
+                try {
+                    const url = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(val.trim())}&limit=6&namespace=0&format=json&origin=*`;
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    const titles = data[1] || [];
+                    if (!titles.length) { list.classList.add('hidden'); return; }
+                    list.innerHTML = titles.map(t => `<button type="button" class="ac-item" onclick="pickAutocomplete('${which}', '${escapeHtml(t).replace(/'/g, '&#39;')}')">${escapeHtml(t)}</button>`).join('');
+                    list.classList.remove('hidden');
+                } catch (e) { list.classList.add('hidden'); }
+            }, 200);
+        }
+
+        function pickAutocomplete(which, title) {
+            document.getElementById(which === 'start' ? 'customStartInput' : 'customTargetInput').value = title;
+            document.getElementById(which === 'start' ? 'customStartList' : 'customTargetList').classList.add('hidden');
+        }
+
+        function launchCustomDuel() {
+            const start = document.getElementById('customStartInput').value.trim();
+            const target = document.getElementById('customTargetInput').value.trim();
+            if (!start || !target) return showToast('Enter both Origin and Target articles');
+            if (isSameTitle(start, target)) return showToast('Origin and Target must be different');
+            closeModal('customModal');
+            startGame({ mode: 'custom', start, target, par: 4, label: 'CUSTOM' });
+        }
+
+        function copyCustomUrl() {
+            const start = document.getElementById('customStartInput').value.trim();
+            const target = document.getElementById('customTargetInput').value.trim();
+            if (!start || !target) return showToast('Enter both articles first');
+            const url = `${window.location.origin}${window.location.pathname}?start=${encodeURIComponent(start)}&target=${encodeURIComponent(target)}`;
+            copyToClipboard(url);
+            showToast('Challenge URL copied');
+        }
+
+        /* =========================================================
+           10. UTILITIES & KEYBOARD SHORTCUTS
+           ========================================================= */
+        function copyToClipboard(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toastContainer');
+            const item = document.createElement('div');
+            item.className = 'toast-item';
+            item.textContent = msg;
+            container.appendChild(item);
+            setTimeout(() => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateY(6px)';
+                setTimeout(() => item.remove(), 220);
+            }, 2400);
+        }
+
+        function formatTime(sec) {
+            return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+        }
+
+        function escapeHtml(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        /* Keyboard shortcuts: '/' focuses link filter, 'Esc' clears filter or closes modals */
+        window.addEventListener('keydown', (e) => {
+            const activeTag = document.activeElement?.tagName;
+            if (e.key === '/' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+                e.preventDefault();
+                if (state.workspaceView !== 'index') setWorkspaceView('index');
+                document.getElementById('linkFilterInput').focus();
+            } else if (e.key === 'Escape') {
+                const openModals = ['victoryModal', 'customModal', 'vaultModal', 'helpModal', 'targetBriefModal']
+                    .filter(id => !document.getElementById(id).classList.contains('hidden'));
+                if (openModals.length) {
+                    openModals.forEach(closeModal);
+                } else if (state.filterQuery) {
+                    state.filterQuery = '';
+                    document.getElementById('linkFilterInput').value = '';
+                    renderLinkIndex();
+                }
+            }
+        });
+
+        /* =========================================================
+           11. BOOTSTRAP
+           ========================================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            // Restore saved theme if present
+            try {
+                const savedTheme = localStorage.getItem('tether_theme');
+                if (savedTheme === 'ink') toggleTheme();
+            } catch (e) {}
+
+            initPlateTilt();
+            updateDailyCountdown();
+            setInterval(updateDailyCountdown, 1000);
+
+            // Support ?start=...&target=... Custom Challenge URLs
+            const params = new URLSearchParams(window.location.search);
+            const customStart = params.get('start');
+            const customTarget = params.get('target');
+            if (customStart && customTarget) {
+                startGame({ mode: 'custom', start: customStart, target: customTarget, par: 4, label: 'CUSTOM' });
+                return;
+            }
+
+            switchMode('daily');
+        });
+    </script>
+</body>
+</html>
