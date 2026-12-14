@@ -93,6 +93,8 @@
         .pixel-art {
             image-rendering: pixelated;
             image-rendering: crisp-edges;
+        }
+        .pixel-art rect, .pixel-art polygon, .pixel-art line {
             shape-rendering: crispEdges;
         }
 
@@ -381,7 +383,7 @@
         }
         .pixel-steam { animation: pixelSteam 2.8s ease-out infinite; }
 
-        /* Familiar Cat Walking Animation */
+        /* Familiar Cat Walking & Sitting Animation */
         @keyframes catBodyBob {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-1px); }
@@ -402,6 +404,9 @@
         .cat-walking .cat-legs-stand { display: none; }
         .cat-walking.cat-step-a .cat-legs-step1 { display: block; }
         .cat-walking.cat-step-b .cat-legs-step2 { display: block; }
+        .cat-sit-form { display: none; }
+        .cat-sitting .cat-walk-form { display: none; }
+        .cat-sitting .cat-sit-form { display: block; }
 
         /* =========================================================
            INTERACTIVE SCENE OBJECTS, WEATHER & AMBIENT EVENTS
@@ -505,6 +510,17 @@
         }
         .apple-hop { animation: appleHop 0.36s ease-out; }
 
+        @keyframes appleRespawn {
+            0% { transform: scale(0.2) translateY(-4px); opacity: 0; }
+            65% { transform: scale(1.15) translateY(0); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .apple-respawn {
+            transform-box: fill-box;
+            transform-origin: bottom center;
+            animation: appleRespawn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
         @keyframes grimoireSpin {
             0% { transform: translateY(0) scale(1); }
             45% { transform: translateY(-6px) scale(1.12); }
@@ -514,6 +530,86 @@
             transform-box: fill-box;
             transform-origin: center;
             animation: grimoireSpin 0.65s ease-out;
+        }
+
+        /* =========================================================
+           SUBARU NATSUKI (WATCHTOWER ARC — HUMAN SCALE AURA WALK)
+           & PUCK FLYING IN THE BACKGROUND
+           ========================================================= */
+        @keyframes subaruAuraPulse {
+            0%, 100% { opacity: 0.34; transform: scale(0.96); }
+            50% { opacity: 0.72; transform: scale(1.07); }
+        }
+        .subaru-aura-halo {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: subaruAuraPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes subaruMiasmaRise {
+            0% { transform: translateY(3px) scale(0.82); opacity: 0; }
+            30% { opacity: 0.92; }
+            100% { transform: translateY(-16px) scale(1.18); opacity: 0; }
+        }
+        .subaru-miasma {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: subaruMiasmaRise 1.75s ease-out infinite;
+        }
+
+        @keyframes subaruSwagger {
+            0%, 100% { transform: translateY(0px) rotate(1.4deg); }
+            50% { transform: translateY(-2.2px) rotate(-1.2deg); }
+        }
+        .subaru-walking .subaru-body-swagger {
+            transform-box: fill-box;
+            transform-origin: bottom center;
+            animation: subaruSwagger 0.56s ease-in-out infinite;
+        }
+
+        @keyframes subaruCloakBillow {
+            0%, 100% { transform: skewX(0deg); }
+            50% { transform: skewX(-9deg); }
+        }
+        .subaru-cloak-tail {
+            transform-box: fill-box;
+            transform-origin: top right;
+            animation: subaruCloakBillow 0.85s ease-in-out infinite;
+        }
+
+        .subaru-step-a .subaru-legs-a { display: block; }
+        .subaru-step-a .subaru-legs-b { display: none; }
+        .subaru-step-b .subaru-legs-a { display: none; }
+        .subaru-step-b .subaru-legs-b { display: block; }
+
+        @keyframes puckBob {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-2.8px) rotate(3deg); }
+        }
+        .puck-float {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: puckBob 1.9s ease-in-out infinite;
+        }
+
+        @keyframes puckTailSway {
+            0%, 100% { transform: rotate(-7deg); }
+            50% { transform: rotate(9deg); }
+        }
+        .puck-tail {
+            transform-box: fill-box;
+            transform-origin: left center;
+            animation: puckTailSway 1.5s ease-in-out infinite;
+        }
+
+        @keyframes puckFrostTwinkle {
+            0%, 100% { opacity: 0.25; transform: scale(0.75); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .puck-spark {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: puckFrostTwinkle 1.4s ease-in-out infinite;
         }
 
         /* =========================================================
@@ -671,24 +767,10 @@
     <canvas id="confettiCanvas"></canvas>
     <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none max-w-xs"></div>
 
-    <!-- Subtle Live Sky & Weather Pill (Interactive) -->
-    <div id="skyStatusPill" class="fixed bottom-3 left-3 z-30 pointer-events-auto flex items-center rounded-full bg-[#FBF8F1]/85 dark:bg-[#19130F]/85 backdrop-blur-md border border-[#DDD2C0]/90 dark:border-[#3A2F25]/90 shadow-sm text-[11px] font-mono text-[#4A3D31] dark:text-[#D9CCB8] overflow-hidden select-none">
-        <button id="skyPhaseBtn" type="button" title="Click to preview Sunrise / Day / Sunset / Night or return to Live Time" class="px-2.5 py-1.5 hover:bg-[#EFE7D8]/80 dark:hover:bg-[#2A211A]/80 transition-colors flex items-center gap-1.5">
-            <span id="skyPhaseIcon" aria-hidden="true">☀</span>
-            <span id="skyClockText">--:--</span>
-            <span id="skyPhaseLabel" class="hidden sm:inline text-[#736353] dark:text-[#A89882]">Live</span>
-        </button>
-        <span class="w-px h-3.5 bg-[#DDD2C0] dark:bg-[#3A2F25]"></span>
-        <button id="skyWeatherBtn" type="button" title="Click to summon or change window weather" class="px-2.5 py-1.5 hover:bg-[#EFE7D8]/80 dark:hover:bg-[#2A211A]/80 transition-colors flex items-center gap-1">
-            <span id="skyWeatherIcon" aria-hidden="true">✦</span>
-            <span id="skyWeatherLabel" class="hidden sm:inline">Clear</span>
-        </button>
-    </div>
-
     <!-- =========================================================
          FULL-VIEWPORT FANTASY ACADEMY STUDY WINDOW & DESK BACKDROP
          Real-Time Sky (Sunrise/Day/Sunset/Night), Periodic Weather,
-         Always-Visible Window Events & Interactive Study Objects
+         Human-Scale Subaru Walk, Flying Puck & Interactive Study
          ========================================================= -->
     <div id="academyBackdrop" class="fixed inset-0 z-0 select-none overflow-hidden" style="--mtn-far:#B5C6C5; --mtn-near:#9FB2B1; --castle-base:#8A979E; --castle-mid:#93A0A6; --castle-hi:#B2BDBF; --castle-shade:#7D8C93; --castle-roof:#475A67; --castle-win-op:0.25; --castle-win-fill:#FFF3C4; --treeline-far:#768A86; --treeline-near:#637673; --mist-fill:#E6E1D3; --mist-op:0.32; --cloud-fill:#FBF8F1; --cloud-op:0.86; --beam-color:#FFF5C8; --beam-op:0.3;">
         <svg id="academySceneSvg" class="pixel-art absolute inset-0 w-full h-full" viewBox="0 0 360 202" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -731,11 +813,11 @@
 
             <!-- =====================================================
                  CLIPPED WINDOW EXTERIOR: REAL-TIME SKY, CITADEL,
-                 PERIODIC EVENTS & WEATHER
+                 PUCK, HUMAN-SCALE SUBARU WALK & WEATHER
                  ===================================================== -->
             <g clip-path="url(#windowGlassClip)">
-                <!-- Dynamic Sky Canvas (Clickable to Cycle Weather) -->
-                <rect id="windowSkyHit" x="100" y="10" width="160" height="145" fill="url(#dynamicSkyGrad)" class="scene-interactive"/>
+                <!-- Dynamic Sky Canvas -->
+                <rect id="windowSkyHit" x="100" y="10" width="160" height="145" fill="url(#dynamicSkyGrad)" class="pointer-events-none"/>
                 <!-- Sunrise / Sunset Horizon Radiance -->
                 <rect id="skyHorizonGlow" x="100" y="10" width="160" height="145" fill="url(#horizonGlowGrad)" opacity="0" class="pointer-events-none"/>
 
@@ -779,7 +861,7 @@
                 <g id="skyMoonGroup" transform="translate(224, 36)" opacity="0" class="scene-interactive">
                     <circle cx="0" cy="0" r="14" fill="#F3DC9B" class="lamp-glow"/>
                     <rect x="-5" y="-5" width="10" height="10" fill="#F6E2A4"/>
-                    <rect id="skyMoonCutout" x="-1" y="-5" width="6" height="7" fill="#111A30"/>
+                    <rect id="skyMoonCutout" x="-1" y="-5" width="6" height="7" fill="#0B1228"/>
                 </g>
 
                 <!-- Floating Sky Lanterns (Sunset & Night) -->
@@ -800,8 +882,8 @@
                     </g>
                 </g>
 
-                <!-- Interactive Drifting Clouds -->
-                <g id="skyCloudsGroup" class="scene-interactive">
+                <!-- Drifting Clouds -->
+                <g id="skyCloudsGroup" class="pointer-events-none">
                     <g class="cloud-drift">
                         <rect x="110" y="34" width="26" height="5" style="fill:var(--cloud-fill); opacity:var(--cloud-op);"/>
                         <rect x="116" y="31" width="14" height="3" style="fill:var(--cloud-fill); opacity:var(--cloud-op);"/>
@@ -896,7 +978,45 @@
                 <!-- =================================================
                      INTERACTIVE PERIODIC WINDOW EVENTS
                      ================================================= -->
-                <!-- EVENT 1: FLYING BROOMSTICK RIDER (INTERACTIVE) -->
+                <!-- EVENT 1: PUCK FLYING AROUND THE BACKGROUND (INTERACTIVE) -->
+                <g id="eventPuckGroup" transform="translate(132, 62)" opacity="0" class="scene-interactive">
+                    <g id="eventPuckSprite" class="puck-float">
+                        <rect x="-14" y="-12" width="28" height="24" fill="transparent"/>
+                        <circle cx="0" cy="0" r="10" fill="#B8F3FF" opacity="0.22" class="potion-glow"/>
+                        <rect x="-9" y="-6" width="1.8" height="1.8" fill="#E0FBFF" class="puck-spark"/>
+                        <rect x="8" y="-5" width="1.6" height="1.6" fill="#93E5FF" class="puck-spark" style="animation-delay:0.45s"/>
+                        <rect x="-7" y="6" width="1.6" height="1.6" fill="#FFFFFF" class="puck-spark" style="animation-delay:0.9s"/>
+
+                        <!-- Fluffy Grey & White Spirit Cat Tail -->
+                        <g class="puck-tail">
+                            <rect x="-9" y="1" width="5" height="2.4" fill="#9CA3AF"/>
+                            <rect x="-12" y="-1" width="4" height="2.4" fill="#B4BCC8"/>
+                            <rect x="-14" y="-2.5" width="3" height="2.4" fill="#F3F4F6"/>
+                        </g>
+
+                        <!-- Chubby Floating Cat Body & Little Scarf -->
+                        <rect x="-4.5" y="-1.5" width="8.5" height="6.5" fill="#9CA3AF"/>
+                        <rect x="-2.5" y="0" width="5.5" height="4.5" fill="#F3F4F6"/>
+                        <rect x="-4" y="-2" width="8" height="1.5" fill="#6D5CAE"/>
+                        <!-- Tiny Paws -->
+                        <rect x="-3.5" y="4.5" width="2" height="2" fill="#F3F4F6"/>
+                        <rect x="2" y="4.5" width="2" height="2" fill="#F3F4F6"/>
+                        <rect x="3" y="1" width="2.2" height="2" fill="#F3F4F6"/>
+
+                        <!-- Puck's Cat Head, Pointy Ears & Blue Eyes -->
+                        <rect x="-3.5" y="-7.5" width="8.5" height="6.5" fill="#9CA3AF"/>
+                        <rect x="-2" y="-5" width="6.5" height="3.8" fill="#F3F4F6"/>
+                        <polygon points="-3.5,-7.5 -2,-11.5 0,-7.5" fill="#8C93A0"/>
+                        <polygon points="-2.6,-8 -1.9,-10.2 -1,-8" fill="#E5A4B8"/>
+                        <polygon points="1.5,-7.5 3.5,-11.5 5,-7.5" fill="#8C93A0"/>
+                        <polygon points="2.4,-8 3.4,-10.2 4.3,-8" fill="#E5A4B8"/>
+                        <rect x="0" y="-5.5" width="1.5" height="1.8" fill="#2563EB"/>
+                        <rect x="3" y="-5.5" width="1.5" height="1.8" fill="#2563EB"/>
+                        <rect x="2" y="-3.8" width="1.2" height="1" fill="#F472B6"/>
+                    </g>
+                </g>
+
+                <!-- EVENT 2: FLYING BROOMSTICK RIDER (INTERACTIVE) -->
                 <g id="eventBroomGroup" transform="translate(-40, 44)" opacity="0" class="scene-interactive">
                     <g id="eventBroomSprite" class="broom-bob">
                         <rect x="-18" y="-12" width="34" height="22" fill="transparent"/>
@@ -916,7 +1036,7 @@
                     </g>
                 </g>
 
-                <!-- EVENT 2: MESSENGER OWL CARRYING SCROLL (INTERACTIVE) -->
+                <!-- EVENT 3: MESSENGER OWL CARRYING SCROLL (INTERACTIVE) -->
                 <g id="eventOwlGroup" transform="translate(-40, 62)" opacity="0" class="scene-interactive">
                     <g id="eventOwlSprite">
                         <rect x="-12" y="-10" width="24" height="20" fill="transparent"/>
@@ -938,7 +1058,7 @@
                     </g>
                 </g>
 
-                <!-- EVENT 3: WIZARD WALKING PAST THE WINDOW TERRACE (INTERACTIVE) -->
+                <!-- EVENT 4: WIZARD WALKING PAST THE WINDOW TERRACE (INTERACTIVE) -->
                 <g id="eventWizardGroup" transform="translate(-40, 146)" opacity="0" class="scene-interactive wizard-step-a">
                     <g id="eventWizardSprite">
                         <rect x="-10" y="-24" width="22" height="26" fill="transparent"/>
@@ -965,6 +1085,155 @@
                         <g class="wiz-legs-b">
                             <rect x="-1" y="-2" width="2" height="2" fill="#1A1512"/>
                             <rect x="1" y="-2" width="2" height="2" fill="#1A1512"/>
+                        </g>
+                    </g>
+                </g>
+
+                <!-- EVENT 5: SUBARU NATSUKI (WATCHTOWER ARC COVER FIT — HUMAN SCALE AURA WALK) -->
+                <g id="eventSubaruGroup" transform="translate(-50, 154)" opacity="0" class="scene-interactive subaru-step-a">
+                    <g id="eventSubaruSprite">
+                        <!-- Generous Full-Body Click Hitbox -->
+                        <rect x="-26" y="-98" width="52" height="100" fill="transparent"/>
+
+                        <!-- Menacing Dark-Violet & Crimson Aura Monster Miasma Field -->
+                        <ellipse cx="0" cy="-46" rx="23" ry="44" fill="#2E0B47" class="subaru-aura-halo"/>
+                        <ellipse cx="0" cy="-48" rx="15" ry="34" fill="#6B1D96" opacity="0.34" class="subaru-aura-halo" style="animation-delay:0.45s"/>
+                        <rect x="-18" y="-64" width="3" height="7" fill="#7E22CE" class="subaru-miasma"/>
+                        <rect x="15" y="-72" width="3" height="7" fill="#BE185D" class="subaru-miasma" style="animation-delay:0.4s"/>
+                        <rect x="-15" y="-86" width="2.5" height="6" fill="#A855F7" class="subaru-miasma" style="animation-delay:0.85s"/>
+                        <rect x="14" y="-36" width="3" height="7" fill="#3B0764" class="subaru-miasma" style="animation-delay:1.1s"/>
+                        <rect x="-19" y="-26" width="2.5" height="6" fill="#BE185D" class="subaru-miasma" style="animation-delay:0.25s"/>
+                        <rect x="12" y="-88" width="2.5" height="5" fill="#C084FC" class="subaru-miasma" style="animation-delay:0.65s"/>
+
+                        <!-- Ground Contact Shadow -->
+                        <rect x="-17" y="-2" width="34" height="3" fill="#0B0712" opacity="0.58"/>
+
+                        <!-- Upper Body, Sweeping Dark Cloak, Olive Tunic, Tan Vest & Head -->
+                        <g class="subaru-body-swagger">
+                            <!-- Full-Length Sweeping Black/Charcoal Cloak Cape (Flaring Behind & Front) -->
+                            <g class="subaru-cloak-tail">
+                                <polygon points="-7,-71 -25,-16 -5,-15" fill="#17171F"/>
+                                <polygon points="-7,-68 -21,-17 -7,-16" fill="#22222E"/>
+                                <polygon points="-9,-56 -17,-17 -9,-16" fill="#4A3224"/>
+                                <polygon points="-25,-16 -5,-15 -5,-17 -24,-18" fill="#0F0F15"/>
+                            </g>
+                            <!-- Front Leading Cloak Flare -->
+                            <polygon points="5,-69 17,-18 7,-17" fill="#17171F"/>
+                            <polygon points="5,-64 13,-18 7,-18" fill="#3B281D"/>
+
+                            <!-- Tan / Khaki-Brown Inner Vest with Pointed Bottom Hem -->
+                            <rect x="-3" y="-67" width="10" height="25" fill="#9A7B56"/>
+                            <rect x="-1" y="-66" width="6" height="23" fill="#B39268"/>
+                            <rect x="2" y="-65" width="1" height="22" fill="#6E5438"/>
+                            <rect x="1.5" y="-58" width="1.5" height="1.5" fill="#4A3723"/>
+                            <rect x="1.5" y="-52" width="1.5" height="1.5" fill="#4A3723"/>
+                            <polygon points="-3,-42 1.5,-42 0,-36" fill="#9A7B56"/>
+                            <polygon points="2.5,-42 7,-42 5,-36" fill="#B39268"/>
+
+                            <!-- Olive / Forest-Green Open Tunic Jacket -->
+                            <rect x="-8" y="-69" width="6" height="30" fill="#364B32"/>
+                            <rect x="-7" y="-67" width="2.5" height="26" fill="#476141"/>
+                            <rect x="5" y="-69" width="5" height="29" fill="#364B32"/>
+                            <rect x="6" y="-66" width="2" height="24" fill="#476141"/>
+                            <rect x="-2.5" y="-67" width="1.2" height="26" fill="#253422"/>
+                            <rect x="4.5" y="-67" width="1.2" height="26" fill="#253422"/>
+
+                            <!-- Draped Dark Charcoal Cloak Shoulders & Cowl -->
+                            <rect x="-11" y="-72" width="21" height="7" fill="#1C1C26"/>
+                            <rect x="-10" y="-71" width="19" height="2.5" fill="#2A2A38"/>
+                            <rect x="-11" y="-66" width="5" height="32" fill="#17171F"/>
+                            <rect x="7" y="-66" width="4.5" height="28" fill="#1C1C26"/>
+
+                            <!-- Warm Burnt-Orange Wrapped Neck Scarf -->
+                            <rect x="-7" y="-75" width="15" height="5.5" fill="#C86428"/>
+                            <rect x="-6" y="-74" width="13" height="2" fill="#E07A38"/>
+                            <rect x="-5" y="-71.5" width="12" height="1.5" fill="#9C4919"/>
+
+                            <!-- Left Arm Hanging Down at Side (Olive Sleeve + Hand) -->
+                            <rect x="-10.5" y="-64" width="4.5" height="16" fill="#364B32"/>
+                            <rect x="-9.5" y="-62" width="1.8" height="13" fill="#476141"/>
+                            <rect x="-10.5" y="-48" width="4.5" height="2" fill="#253422"/>
+                            <rect x="-10" y="-46" width="4" height="4.5" fill="#F0C8A4"/>
+
+                            <!-- Right Arm Raised Across Chest Clutching Scarf/Collar -->
+                            <rect x="6.5" y="-65" width="5" height="10" fill="#364B32"/>
+                            <rect x="8" y="-63" width="2" height="7" fill="#476141"/>
+                            <polygon points="11.5,-56 3,-65 1,-62 9,-53" fill="#364B32"/>
+                            <polygon points="10,-56 3.5,-63.5 2.5,-62 8.5,-55" fill="#476141"/>
+                            <rect x="-0.5" y="-67.5" width="4.5" height="4" fill="#F2CCB0"/>
+                            <rect x="0" y="-67" width="3.5" height="1" fill="#D49F7E"/>
+                            <rect x="0" y="-65.5" width="3.5" height="1" fill="#D49F7E"/>
+
+                            <!-- Neck & Detailed Head with Sanpaku Glare -->
+                            <rect x="-2" y="-77" width="5" height="3.5" fill="#DDA988"/>
+                            <rect x="-4" y="-89" width="12" height="13" fill="#F2CCB0"/>
+                            <rect x="-2" y="-76" width="9" height="2" fill="#F2CCB0"/>
+                            <rect x="0" y="-74.5" width="6" height="1.5" fill="#DDA988"/>
+                            <rect x="-5" y="-84" width="2.5" height="4.5" fill="#E0B190"/>
+                            <rect x="1" y="-85" width="7" height="1.5" fill="#D49F7E"/>
+                            <rect x="5.5" y="-82.5" width="2" height="3" fill="#E0B190"/>
+
+                            <!-- Furrowed Brow & Sharp Sanpaku Eyes -->
+                            <rect x="0" y="-85.6" width="4" height="1.3" fill="#121118"/>
+                            <rect x="5" y="-85.1" width="3.5" height="1.3" fill="#121118"/>
+                            <rect x="0.5" y="-83.5" width="3.2" height="2.4" fill="#F8FAFC"/>
+                            <rect x="1.6" y="-83.5" width="1.8" height="2.1" fill="#14121C"/>
+                            <rect x="2.2" y="-83.2" width="0.8" height="0.8" fill="#93C5FD"/>
+                            <rect x="0.5" y="-81" width="3" height="1" fill="#B8836B"/>
+                            <rect x="5.2" y="-83.2" width="2.6" height="2.2" fill="#F8FAFC"/>
+                            <rect x="6" y="-83.2" width="1.6" height="2" fill="#14121C"/>
+                            <rect x="6.4" y="-82.9" width="0.7" height="0.7" fill="#93C5FD"/>
+                            <rect x="5.2" y="-80.8" width="2.4" height="1" fill="#B8836B"/>
+
+                            <!-- Determined Set Mouth -->
+                            <rect x="2.5" y="-78" width="4.2" height="1.1" fill="#9E4F48"/>
+
+                            <!-- Signature Spiky Swept-Back Black Hair -->
+                            <rect x="-6" y="-93" width="14" height="6" fill="#121118"/>
+                            <rect x="-8" y="-95" width="4" height="4" fill="#121118"/>
+                            <rect x="-5" y="-97" width="4" height="5" fill="#181722"/>
+                            <rect x="-1" y="-98" width="4.5" height="5.5" fill="#121118"/>
+                            <rect x="3.5" y="-96" width="4" height="4.5" fill="#1D1B29"/>
+                            <rect x="6.5" y="-92" width="2.5" height="3.5" fill="#121118"/>
+                            <rect x="-7.5" y="-89" width="3.5" height="11" fill="#121118"/>
+                            <rect x="-6.5" y="-80" width="2.5" height="4" fill="#1B1A26"/>
+                            <rect x="-3" y="-88" width="2.5" height="5" fill="#121118"/>
+                            <rect x="1" y="-89" width="2.2" height="3.2" fill="#121118"/>
+                            <rect x="4.5" y="-89" width="2" height="2.8" fill="#121118"/>
+                            <rect x="-2" y="-94" width="3" height="1.2" fill="#2E2C3E"/>
+                            <rect x="2" y="-92" width="3" height="1.2" fill="#2E2C3E"/>
+                        </g>
+
+                        <!-- Full-Scale Strutting Dark Trousers & Tall Chestnut-Brown Boots -->
+                        <g class="subaru-legs-a">
+                            <rect x="-12" y="-42" width="7" height="25" fill="#1A1A22"/>
+                            <rect x="-9.5" y="-38" width="2" height="18" fill="#262633"/>
+                            <rect x="-12.5" y="-17" width="7.5" height="12" fill="#6E4226"/>
+                            <rect x="-11.5" y="-16" width="2.5" height="10" fill="#8A5534"/>
+                            <rect x="-12.5" y="-17" width="7.5" height="1.5" fill="#4F2E19"/>
+                            <rect x="-13" y="-5" width="9" height="3.5" fill="#6E4226"/>
+                            <rect x="-13" y="-1.5" width="9" height="1.5" fill="#3B2212"/>
+
+                            <rect x="4" y="-42" width="7" height="25" fill="#1A1A22"/>
+                            <rect x="6.5" y="-38" width="2" height="18" fill="#262633"/>
+                            <rect x="4" y="-17" width="7.5" height="12" fill="#6E4226"/>
+                            <rect x="5" y="-16" width="2.5" height="10" fill="#8A5534"/>
+                            <rect x="4" y="-17" width="7.5" height="1.5" fill="#4F2E19"/>
+                            <rect x="4" y="-5" width="9.5" height="3.5" fill="#6E4226"/>
+                            <rect x="4" y="-1.5" width="9.5" height="1.5" fill="#3B2212"/>
+                        </g>
+                        <g class="subaru-legs-b">
+                            <rect x="-7" y="-42" width="7" height="25" fill="#1A1A22"/>
+                            <rect x="-7.5" y="-17" width="7.5" height="12" fill="#6E4226"/>
+                            <rect x="-6.5" y="-16" width="2.5" height="10" fill="#8A5534"/>
+                            <rect x="-8" y="-5" width="9" height="3.5" fill="#6E4226"/>
+                            <rect x="-8" y="-1.5" width="9" height="1.5" fill="#3B2212"/>
+
+                            <rect x="0" y="-42" width="7" height="25" fill="#1A1A22"/>
+                            <rect x="0" y="-17" width="7.5" height="12" fill="#6E4226"/>
+                            <rect x="1" y="-16" width="2.5" height="10" fill="#8A5534"/>
+                            <rect x="0" y="-5" width="9" height="3.5" fill="#6E4226"/>
+                            <rect x="0" y="-1.5" width="9" height="1.5" fill="#3B2212"/>
                         </g>
                     </g>
                 </g>
@@ -1026,7 +1295,7 @@
                 </g>
             </g>
 
-            <!-- Window Gothic Mullions & Transoms -->
+            <!-- Window Gothic Mullions & Transoms (Sit in Front of Exterior Events) -->
             <rect x="148" y="12" width="4" height="142" class="fill-[#6E543E] dark:fill-[#33271E] pointer-events-none"/>
             <rect x="208" y="12" width="4" height="142" class="fill-[#6E543E] dark:fill-[#33271E] pointer-events-none"/>
             <rect x="179" y="11" width="2" height="143" class="fill-[#7D6048] dark:fill-[#2B2119] pointer-events-none"/>
@@ -1325,14 +1594,45 @@
                     </g>
                 </g>
 
-                <!-- ZONE 3 (RIGHT): INTERACTIVE APPLE, TEACUP, SCROLLS, PHIAL & TELESCOPE -->
+                <!-- ZONE 3 (RIGHT): INTERACTIVE APPLE (4 BITES + RESPAWN), TEACUP, SCROLLS, PHIAL & TELESCOPE -->
                 <g id="deskAppleBtn" class="scene-interactive">
                     <rect x="242" y="49" width="12" height="13" fill="transparent"/>
-                    <rect x="245" y="59" width="6" height="1" fill="#2C1B10" opacity="0.45"/>
-                    <rect x="245" y="54" width="6" height="5" fill="#A83228"/>
-                    <rect x="246" y="55" width="2" height="2" fill="#D4574A"/>
-                    <rect x="247" y="52" width="1" height="2" fill="#5A3A22"/>
-                    <rect x="248" y="52" width="2" height="1" fill="#52916A"/>
+                    <rect id="appleShadow" x="245" y="59" width="6" height="1" fill="#2C1B10" opacity="0.45"/>
+
+                    <!-- Stage 0: Whole Apple -->
+                    <g id="appleStage0">
+                        <rect x="245" y="54" width="6" height="5" fill="#A83228"/>
+                        <rect x="246" y="55" width="2" height="2" fill="#D4574A"/>
+                        <rect x="247" y="52" width="1" height="2" fill="#5A3A22"/>
+                        <rect x="248" y="52" width="2" height="1" fill="#52916A"/>
+                    </g>
+
+                    <!-- Stage 1: First Bite -->
+                    <g id="appleStage1" class="hidden">
+                        <rect x="245" y="54" width="4" height="5" fill="#A83228"/>
+                        <rect x="246" y="55" width="1.5" height="2" fill="#D4574A"/>
+                        <rect x="248.5" y="54.5" width="1.5" height="4" fill="#F5E6C4"/>
+                        <rect x="247" y="52" width="1" height="2" fill="#5A3A22"/>
+                        <rect x="248" y="52" width="2" height="1" fill="#52916A"/>
+                    </g>
+
+                    <!-- Stage 2: Second Bite -->
+                    <g id="appleStage2" class="hidden">
+                        <rect x="246.5" y="54" width="3" height="5" fill="#F5E6C4"/>
+                        <rect x="247" y="54" width="2" height="1" fill="#A83228"/>
+                        <rect x="247" y="58" width="2" height="1" fill="#A83228"/>
+                        <rect x="247.5" y="52" width="1" height="2" fill="#5A3A22"/>
+                        <rect x="248.5" y="52" width="1.5" height="1" fill="#52916A"/>
+                    </g>
+
+                    <!-- Stage 3: Apple Core -->
+                    <g id="appleStage3" class="hidden">
+                        <rect x="247.3" y="54" width="1.4" height="5" fill="#EFE0B9"/>
+                        <rect x="247" y="54" width="2" height="0.9" fill="#A83228"/>
+                        <rect x="247" y="58.1" width="2" height="0.9" fill="#A83228"/>
+                        <rect x="247.7" y="56" width="0.7" height="0.9" fill="#3B2314"/>
+                        <rect x="247.5" y="52" width="1" height="2" fill="#5A3A22"/>
+                    </g>
                 </g>
 
                 <g class="pointer-events-none">
@@ -1367,59 +1667,87 @@
                     <rect x="344" y="43" width="4" height="2" fill="#8C622B"/>
                 </g>
 
-                <!-- INTERACTIVE PERIODIC WALKING ACADEMY FAMILIAR CAT -->
+                <!-- INTERACTIVE PERIODIC WALKING & SITTING ACADEMY FAMILIAR CAT -->
                 <g id="academyCatGroup" transform="translate(-30, 12)" opacity="0" class="scene-interactive">
                     <g id="academyCatSprite">
-                        <rect x="-14" y="30" width="28" height="26" fill="transparent"/>
+                        <rect x="-14" y="28" width="28" height="28" fill="transparent"/>
                         <rect x="-7" y="51" width="15" height="2" fill="#1A100A" opacity="0.42"/>
-                        <g class="cat-body-bob">
-                            <g class="cat-tail-wag">
-                                <rect x="-8" y="43" width="3" height="2" fill="#1F1B24"/>
-                                <rect x="-10" y="39" width="2" height="5" fill="#1F1B24"/>
-                                <rect x="-11" y="37" width="2" height="3" fill="#2D2836"/>
+
+                        <!-- Walking / Standing Form -->
+                        <g class="cat-walk-form">
+                            <g class="cat-body-bob">
+                                <g class="cat-tail-wag">
+                                    <rect x="-8" y="43" width="3" height="2" fill="#1F1B24"/>
+                                    <rect x="-10" y="39" width="2" height="5" fill="#1F1B24"/>
+                                    <rect x="-11" y="37" width="2" height="3" fill="#2D2836"/>
+                                </g>
+                                <rect x="-6" y="42" width="12" height="6" fill="#1F1B24"/>
+                                <rect x="-5" y="41" width="10" height="2" fill="#2B2633"/>
+                                <rect x="3" y="45" width="3" height="3" fill="#EDE4D3"/>
+                                <rect x="3" y="41" width="4" height="2" fill="#8F342A"/>
+                                <rect x="4" y="43" width="2" height="2" fill="#D4A459"/>
+                                <rect x="4" y="35" width="7" height="6" fill="#1F1B24"/>
+                                <rect x="4" y="33" width="2" height="2" fill="#1F1B24"/>
+                                <rect x="8" y="33" width="2" height="2" fill="#1F1B24"/>
+                                <rect x="5" y="34" width="1" height="1" fill="#8E5B5B"/>
+                                <rect x="9" y="34" width="1" height="1" fill="#8E5B5B"/>
+                                <rect x="8" y="37" width="1" height="2" fill="#F5CA5B" class="owl-eye"/>
+                                <rect x="10" y="37" width="1" height="2" fill="#F5CA5B" class="owl-eye"/>
                             </g>
-                            <rect x="-6" y="42" width="12" height="6" fill="#1F1B24"/>
-                            <rect x="-5" y="41" width="10" height="2" fill="#2B2633"/>
-                            <rect x="3" y="45" width="3" height="3" fill="#EDE4D3"/>
-                            <rect x="3" y="41" width="4" height="2" fill="#8F342A"/>
-                            <rect x="4" y="43" width="2" height="2" fill="#D4A459"/>
-                            <rect x="4" y="35" width="7" height="6" fill="#1F1B24"/>
-                            <rect x="4" y="33" width="2" height="2" fill="#1F1B24"/>
-                            <rect x="8" y="33" width="2" height="2" fill="#1F1B24"/>
-                            <rect x="5" y="34" width="1" height="1" fill="#8E5B5B"/>
-                            <rect x="9" y="34" width="1" height="1" fill="#8E5B5B"/>
-                            <rect x="8" y="37" width="1" height="2" fill="#F5CA5B" class="owl-eye"/>
-                            <rect x="10" y="37" width="1" height="2" fill="#F5CA5B" class="owl-eye"/>
+                            <g class="cat-legs-stand">
+                                <rect x="-5" y="48" width="2" height="4" fill="#1F1B24"/>
+                                <rect x="-2" y="48" width="2" height="4" fill="#141118"/>
+                                <rect x="2" y="48" width="2" height="4" fill="#141118"/>
+                                <rect x="4" y="48" width="2" height="4" fill="#1F1B24"/>
+                                <rect x="-5" y="51" width="2" height="1" fill="#EDE4D3"/>
+                                <rect x="4" y="51" width="2" height="1" fill="#EDE4D3"/>
+                            </g>
+                            <g class="cat-legs-step1">
+                                <rect x="-7" y="48" width="2" height="4" fill="#1F1B24"/>
+                                <rect x="-1" y="48" width="2" height="4" fill="#141118"/>
+                                <rect x="1" y="48" width="2" height="4" fill="#141118"/>
+                                <rect x="6" y="48" width="2" height="4" fill="#1F1B24"/>
+                                <rect x="-7" y="51" width="2" height="1" fill="#EDE4D3"/>
+                                <rect x="6" y="51" width="2" height="1" fill="#EDE4D3"/>
+                            </g>
+                            <g class="cat-legs-step2">
+                                <rect x="-4" y="48" width="2" height="4" fill="#1F1B24"/>
+                                <rect x="-3" y="48" width="2" height="3" fill="#141118"/>
+                                <rect x="3" y="48" width="2" height="3" fill="#141118"/>
+                                <rect x="3" y="48" width="2" height="4" fill="#1F1B24"/>
+                                <rect x="-4" y="51" width="2" height="1" fill="#EDE4D3"/>
+                                <rect x="3" y="51" width="2" height="1" fill="#EDE4D3"/>
+                            </g>
                         </g>
-                        <g class="cat-legs-stand">
-                            <rect x="-5" y="48" width="2" height="4" fill="#1F1B24"/>
-                            <rect x="-2" y="48" width="2" height="4" fill="#141118"/>
-                            <rect x="2" y="48" width="2" height="4" fill="#141118"/>
-                            <rect x="4" y="48" width="2" height="4" fill="#1F1B24"/>
-                            <rect x="-5" y="51" width="2" height="1" fill="#EDE4D3"/>
-                            <rect x="4" y="51" width="2" height="1" fill="#EDE4D3"/>
-                        </g>
-                        <g class="cat-legs-step1">
-                            <rect x="-7" y="48" width="2" height="4" fill="#1F1B24"/>
-                            <rect x="-1" y="48" width="2" height="4" fill="#141118"/>
-                            <rect x="1" y="48" width="2" height="4" fill="#141118"/>
-                            <rect x="6" y="48" width="2" height="4" fill="#1F1B24"/>
-                            <rect x="-7" y="51" width="2" height="1" fill="#EDE4D3"/>
-                            <rect x="6" y="51" width="2" height="1" fill="#EDE4D3"/>
-                        </g>
-                        <g class="cat-legs-step2">
-                            <rect x="-4" y="48" width="2" height="4" fill="#1F1B24"/>
-                            <rect x="-3" y="48" width="2" height="3" fill="#141118"/>
-                            <rect x="3" y="48" width="2" height="3" fill="#141118"/>
-                            <rect x="3" y="48" width="2" height="4" fill="#1F1B24"/>
-                            <rect x="-4" y="51" width="2" height="1" fill="#EDE4D3"/>
-                            <rect x="3" y="51" width="2" height="1" fill="#EDE4D3"/>
+
+                        <!-- Upright Sitting Form (When Petted / Interacted With) -->
+                        <g class="cat-sit-form">
+                            <g class="cat-tail-wag">
+                                <rect x="-6" y="49" width="4" height="2" fill="#1F1B24"/>
+                                <rect x="-8" y="45" width="2" height="5" fill="#1F1B24"/>
+                                <rect x="-9" y="42" width="2" height="4" fill="#2D2836"/>
+                            </g>
+                            <rect x="-4" y="44" width="7" height="8" fill="#1F1B24"/>
+                            <rect x="-2" y="38" width="7" height="9" fill="#1F1B24"/>
+                            <rect x="-1" y="39" width="5" height="6" fill="#2B2633"/>
+                            <rect x="3" y="40" width="2" height="5" fill="#EDE4D3"/>
+                            <rect x="2" y="46" width="3" height="5" fill="#1F1B24"/>
+                            <rect x="2" y="51" width="4" height="1" fill="#EDE4D3"/>
+                            <rect x="-1" y="37" width="6" height="2" fill="#8F342A"/>
+                            <rect x="2" y="39" width="2" height="2" fill="#D4A459"/>
+                            <rect x="-1" y="31" width="7" height="6" fill="#1F1B24"/>
+                            <rect x="-1" y="29" width="2" height="2" fill="#1F1B24"/>
+                            <rect x="3" y="29" width="2" height="2" fill="#1F1B24"/>
+                            <rect x="0" y="30" width="1" height="1" fill="#8E5B5B"/>
+                            <rect x="4" y="30" width="1" height="1" fill="#8E5B5B"/>
+                            <rect x="3" y="33" width="1" height="2" fill="#F5CA5B" class="owl-eye"/>
+                            <rect x="5" y="33" width="1" height="2" fill="#F5CA5B" class="owl-eye"/>
                         </g>
                     </g>
                 </g>
             </g>
 
-            <!-- Interactive Click Sparkle / Heart / Rune FX Layer -->
+            <!-- Interactive Click Sparkle / Heart / Aura FX Layer -->
             <g id="sceneFxLayer" class="pointer-events-none"></g>
         </svg>
 
@@ -1449,7 +1777,7 @@
             </button>
 
             <!-- Mode Navigation Pills (Hidden on Minimal Landing Screen) -->
-            <nav id="topNavPills" class="hidden pointer-events-auto items-center bg-[#EFE7D8]/90 dark:bg-[#261E18]/90 p-1 rounded-xl border border-[#DDD2C0] dark:border-[#3A2F25]" aria-label="Game Modes">
+            <nav id="topNavPills" class="hidden pointer-events-auto items-center bg-[#EFE7D8]/95 dark:bg-[#261E18]/95 p-1 rounded-xl border border-[#DDD2C0] dark:border-[#3A2F25]" aria-label="Game Modes">
                 <button id="navBtnDaily" type="button" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all text-[#594B3D] dark:text-[#B8A994]">Daily</button>
                 <button id="navBtnRandom" type="button" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all text-[#594B3D] dark:text-[#B8A994]">Random</button>
                 <button id="navBtnMultiplayer" type="button" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all text-[#594B3D] dark:text-[#B8A994]">Multiplayer</button>
@@ -1457,7 +1785,7 @@
 
             <!-- Right Controls: Theme, Sound, Help -->
             <div class="flex items-center gap-1.5 pointer-events-auto">
-                <button id="themeToggleBtn" type="button" title="Toggle Study Theme" class="p-2 rounded-xl bg-[#FBF8F1]/85 dark:bg-[#1E1712]/85 hover:bg-[#EFE7D8] dark:hover:bg-[#2C231C] border border-[#DDD2C0] dark:border-[#3A2F25] text-[#4A3D31] dark:text-[#E2D5C3] transition-colors backdrop-blur-md">
+                <button id="themeToggleBtn" type="button" title="Toggle Study Theme" class="p-2 rounded-xl bg-[#FBF8F1]/90 dark:bg-[#1E1712]/90 hover:bg-[#EFE7D8] dark:hover:bg-[#2C231C] border border-[#DDD2C0] dark:border-[#3A2F25] text-[#4A3D31] dark:text-[#E2D5C3] transition-colors backdrop-blur-md">
                     <svg id="themeSunIcon" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
                     </svg>
@@ -1465,7 +1793,7 @@
                         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                     </svg>
                 </button>
-                <button id="soundToggleBtn" type="button" title="Toggle Sound" class="p-2 rounded-xl bg-[#FBF8F1]/85 dark:bg-[#1E1712]/85 hover:bg-[#EFE7D8] dark:hover:bg-[#2C231C] border border-[#DDD2C0] dark:border-[#3A2F25] text-[#4A3D31] dark:text-[#E2D5C3] transition-colors backdrop-blur-md">
+                <button id="soundToggleBtn" type="button" title="Toggle Sound" class="p-2 rounded-xl bg-[#FBF8F1]/90 dark:bg-[#1E1712]/90 hover:bg-[#EFE7D8] dark:hover:bg-[#2C231C] border border-[#DDD2C0] dark:border-[#3A2F25] text-[#4A3D31] dark:text-[#E2D5C3] transition-colors backdrop-blur-md">
                     <svg id="soundOnIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
                     </svg>
@@ -1473,7 +1801,7 @@
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
                     </svg>
                 </button>
-                <button id="helpBtn" type="button" title="How to Play" class="p-2 rounded-xl bg-[#FBF8F1]/85 dark:bg-[#1E1712]/85 hover:bg-[#EFE7D8] dark:hover:bg-[#2C231C] border border-[#DDD2C0] dark:border-[#3A2F25] text-[#4A3D31] dark:text-[#E2D5C3] transition-colors backdrop-blur-md">
+                <button id="helpBtn" type="button" title="How to Play" class="p-2 rounded-xl bg-[#FBF8F1]/90 dark:bg-[#1E1712]/90 hover:bg-[#EFE7D8] dark:hover:bg-[#2C231C] border border-[#DDD2C0] dark:border-[#3A2F25] text-[#4A3D31] dark:text-[#E2D5C3] transition-colors backdrop-blur-md">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
                     </svg>
@@ -1491,7 +1819,7 @@
              VIEW 0: MINIMAL INITIAL LANDING SCREEN
              ===================================================== -->
         <section id="landingScreenView" class="view-enter flex-1 flex flex-col items-center justify-center py-10 sm:py-16">
-            <div class="pointer-events-auto rounded-3xl bg-[#FBF8F1]/85 dark:bg-[#19130F]/85 backdrop-blur-md border border-[#DDD2C0]/90 dark:border-[#3A2F25]/90 px-10 py-9 sm:px-14 sm:py-11 catalog-card flex flex-col items-center text-center gap-6">
+            <div class="pointer-events-auto rounded-3xl bg-[#FBF8F1]/90 dark:bg-[#19130F]/90 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] px-10 py-9 sm:px-14 sm:py-11 catalog-card flex flex-col items-center text-center gap-6">
                 <!-- Idle-Animated TETHER Emblem -->
                 <div class="w-14 h-14 rounded-2xl bg-[#235347] dark:bg-[#1B3E35] border border-[#B4843E]/60 flex items-center justify-center shadow-md">
                     <svg class="w-9 h-9" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -1522,7 +1850,7 @@
         <section id="startScreenView" class="hidden view-enter w-full max-w-2xl mx-auto space-y-5">
 
             <!-- Daily Challenge Feature Card -->
-            <div class="pointer-events-auto rounded-3xl bg-[#FBF8F1]/90 dark:bg-[#1B1510]/90 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] p-5 sm:p-7 catalog-card space-y-5">
+            <div class="pointer-events-auto rounded-3xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] p-5 sm:p-7 catalog-card space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                         <span id="hubDailyVolBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-[#235347]/10 dark:bg-[#79CBB3]/15 text-[#235347] dark:text-[#8CD4BE] border border-[#235347]/20 dark:border-[#79CBB3]/25">
@@ -1541,16 +1869,24 @@
                 </div>
 
                 <!-- Daily Start -> Target Preview -->
-                <div class="rounded-2xl bg-[#F4EFE6]/90 dark:bg-[#241C16]/90 border border-[#E2D8C5] dark:border-[#362C23] p-4 sm:p-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <div class="text-[10px] font-mono uppercase tracking-widest text-[#235347] dark:text-[#79CBB3] font-bold">From Entry</div>
-                            <div id="hubDailyStart" class="font-serif text-2xl sm:text-3xl font-semibold text-[#231B14] dark:text-[#F4EDE0] truncate mt-0.5">Loading...</div>
+                <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-stretch gap-2.5">
+                    <div id="hubDailyStartCard" class="relative overflow-hidden rounded-2xl bg-[#F4EFE6]/95 dark:bg-[#241C16]/95 border border-[#E2D8C5] dark:border-[#362C23] min-h-[136px] sm:min-h-[152px] flex flex-col justify-end p-3.5 sm:p-4">
+                        <img id="hubDailyStartThumb" src="" alt="" referrerpolicy="no-referrer" class="hidden absolute inset-0 w-full h-full object-cover object-center">
+                        <div id="hubDailyStartScrim" class="hidden absolute inset-0 bg-gradient-to-t from-[#122923]/95 via-[#17332B]/40 to-[#122923]/15 pointer-events-none"></div>
+                        <div class="relative z-10 min-w-0">
+                            <div id="hubDailyStartLabel" class="text-[10px] font-mono uppercase tracking-widest text-[#235347] dark:text-[#79CBB3] font-bold">From Entry</div>
+                            <div id="hubDailyStart" class="font-serif text-2xl sm:text-3xl font-semibold text-[#231B14] dark:text-[#F4EDE0] leading-tight truncate mt-0.5">Loading...</div>
                         </div>
-                        <div class="hidden sm:flex items-center text-[#B4843E] font-mono text-sm shrink-0 px-2" aria-hidden="true">──►</div>
-                        <div class="min-w-0 sm:text-right">
-                            <div class="text-[10px] font-mono uppercase tracking-widest text-[#8F342A] dark:text-[#E08A7E] font-bold">To Target</div>
-                            <div id="hubDailyTarget" class="font-serif text-2xl sm:text-3xl font-semibold text-[#231B14] dark:text-[#F4EDE0] truncate mt-0.5">Loading...</div>
+                    </div>
+
+                    <div class="hidden sm:flex items-center justify-center text-[#B4843E] font-mono text-sm shrink-0 px-1" aria-hidden="true">──►</div>
+
+                    <div id="hubDailyTargetCard" class="relative overflow-hidden rounded-2xl bg-[#F4EFE6]/95 dark:bg-[#241C16]/95 border border-[#E2D8C5] dark:border-[#362C23] min-h-[136px] sm:min-h-[152px] flex flex-col justify-end p-3.5 sm:p-4 sm:text-right">
+                        <img id="hubDailyTargetThumb" src="" alt="" referrerpolicy="no-referrer" class="hidden absolute inset-0 w-full h-full object-cover object-center">
+                        <div id="hubDailyTargetScrim" class="hidden absolute inset-0 bg-gradient-to-t from-[#2C1210]/95 via-[#3B1815]/40 to-[#2C1210]/15 pointer-events-none"></div>
+                        <div class="relative z-10 min-w-0">
+                            <div id="hubDailyTargetLabel" class="text-[10px] font-mono uppercase tracking-widest text-[#8F342A] dark:text-[#E08A7E] font-bold">To Target</div>
+                            <div id="hubDailyTarget" class="font-serif text-2xl sm:text-3xl font-semibold text-[#231B14] dark:text-[#F4EDE0] leading-tight truncate mt-0.5">Loading...</div>
                         </div>
                     </div>
                 </div>
@@ -1569,19 +1905,19 @@
 
             <!-- Mode Launchers Row -->
             <div class="pointer-events-auto grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <button id="hubRandomBtn" type="button" class="tactile-btn text-left rounded-2xl bg-[#FBF8F1]/90 dark:bg-[#1B1510]/90 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] hover:border-[#235347] dark:hover:border-[#63B59B] p-4 catalog-card">
+                <button id="hubRandomBtn" type="button" class="tactile-btn text-left rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] hover:border-[#235347] dark:hover:border-[#63B59B] p-4 catalog-card">
                     <div class="text-[10px] font-mono uppercase tracking-widest text-[#235347] dark:text-[#79CBB3] font-bold">Endless</div>
                     <div class="font-serif text-lg font-bold text-[#231B14] dark:text-[#F4EDE0] mt-0.5">Random Run</div>
                     <div class="text-xs text-[#6E5E4E] dark:text-[#A89882] mt-1">10,000+ fresh pairs</div>
                 </button>
 
-                <button id="hubCustomToggleBtn" type="button" class="tactile-btn text-left rounded-2xl bg-[#FBF8F1]/90 dark:bg-[#1B1510]/90 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] hover:border-[#B4843E] p-4 catalog-card">
+                <button id="hubCustomToggleBtn" type="button" class="tactile-btn text-left rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] hover:border-[#B4843E] p-4 catalog-card">
                     <div class="text-[10px] font-mono uppercase tracking-widest text-[#9E6A2C] dark:text-[#DFB36B] font-bold">Sandbox</div>
                     <div class="font-serif text-lg font-bold text-[#231B14] dark:text-[#F4EDE0] mt-0.5">Custom Pair</div>
                     <div class="text-xs text-[#6E5E4E] dark:text-[#A89882] mt-1">Any two Wikipedia entries</div>
                 </button>
 
-                <button id="hubMpBtn" type="button" class="tactile-btn text-left rounded-2xl bg-[#FBF8F1]/90 dark:bg-[#1B1510]/90 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] hover:border-[#8F342A] dark:hover:border-[#D97568] p-4 catalog-card">
+                <button id="hubMpBtn" type="button" class="tactile-btn text-left rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] hover:border-[#8F342A] dark:hover:border-[#D97568] p-4 catalog-card">
                     <div class="text-[10px] font-mono uppercase tracking-widest text-[#8F342A] dark:text-[#E08A7E] font-bold">Live Race</div>
                     <div class="font-serif text-lg font-bold text-[#231B14] dark:text-[#F4EDE0] mt-0.5">Multiplayer</div>
                     <div class="text-xs text-[#6E5E4E] dark:text-[#A89882] mt-1">Join code reading room</div>
@@ -1631,7 +1967,7 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-                        <div class="rounded-2xl bg-[#F4EFE6]/90 dark:bg-[#241C16]/90 border border-[#E2D8C5] dark:border-[#362C23] p-4 flex flex-col justify-between gap-3">
+                        <div class="rounded-2xl bg-[#F4EFE6]/95 dark:bg-[#241C16]/95 border border-[#E2D8C5] dark:border-[#362C23] p-4 flex flex-col justify-between gap-3">
                             <div>
                                 <div class="font-serif text-lg font-semibold text-[#231B14] dark:text-[#F4EDE0]">Host a Room</div>
                                 <p class="text-xs text-[#6E5E4E] dark:text-[#A89882] mt-0.5">Generate a 6-letter join code for friends.</p>
@@ -1641,7 +1977,7 @@
                             </button>
                         </div>
 
-                        <div class="rounded-2xl bg-[#F4EFE6]/90 dark:bg-[#241C16]/90 border border-[#E2D8C5] dark:border-[#362C23] p-4 flex flex-col justify-between gap-3">
+                        <div class="rounded-2xl bg-[#F4EFE6]/95 dark:bg-[#241C16]/95 border border-[#E2D8C5] dark:border-[#362C23] p-4 flex flex-col justify-between gap-3">
                             <div>
                                 <div class="font-serif text-lg font-semibold text-[#231B14] dark:text-[#F4EDE0]">Join a Room</div>
                                 <input id="mpJoinCodeInput" type="text" maxlength="6" placeholder="ABCDEF" class="mt-2 w-full px-3 py-2 rounded-xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#D8CCB8] dark:border-[#3D3127] font-mono uppercase tracking-widest text-center text-sm text-[#231B14] dark:text-[#F4EDE0] focus:border-[#8F342A] focus:outline-none">
@@ -1668,7 +2004,7 @@
                     </div>
 
                     <!-- Host Puzzle Mode Selector -->
-                    <div id="mpHostControls" class="hidden rounded-2xl bg-[#F4EFE6]/90 dark:bg-[#241C16]/90 border border-[#E2D8C5] dark:border-[#362C23] p-4 space-y-3">
+                    <div id="mpHostControls" class="hidden rounded-2xl bg-[#F4EFE6]/95 dark:bg-[#241C16]/95 border border-[#E2D8C5] dark:border-[#362C23] p-4 space-y-3">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] font-mono uppercase tracking-wider font-bold text-[#594B3D] dark:text-[#B8A994]">Race Pair</span>
                             <div class="flex items-center gap-1 bg-[#E8DFCE] dark:bg-[#1B1510] p-1 rounded-xl">
@@ -1718,41 +2054,44 @@
             <!-- Route & Target Header Grid -->
             <div class="pointer-events-auto grid grid-cols-1 md:grid-cols-12 gap-3.5">
                 <!-- Left: Forest-Green Start Entry & Live Metrics -->
-                <div class="md:col-span-5 rounded-2xl bg-[#235347] dark:bg-[#1A3D34] text-[#FBF8F1] p-4 catalog-card flex flex-col justify-between gap-3">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
+                <div id="hudStartCard" class="md:col-span-5 relative overflow-hidden rounded-2xl bg-[#235347] dark:bg-[#1A3D34] text-[#FBF8F1] p-4 catalog-card min-h-[152px] flex flex-col justify-between gap-3">
+                    <img id="hudStartThumb" src="" alt="" referrerpolicy="no-referrer" class="hidden absolute inset-0 w-full h-full object-cover object-center">
+                    <div id="hudStartScrim" class="hidden absolute inset-0 bg-gradient-to-b from-[#102922]/80 via-[#15362D]/30 to-[#0E241E]/90 pointer-events-none"></div>
+
+                    <div class="relative z-10 flex items-start justify-between gap-2.5">
+                        <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-2">
-                                <span id="hudModeBadge" class="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-md bg-white/15 text-[#D8F3E8] font-bold">DAILY</span>
+                                <span id="hudModeBadge" class="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-md bg-black/30 backdrop-blur-sm border border-white/15 text-[#D8F3E8] font-bold">DAILY</span>
                             </div>
-                            <div id="hudStartTitle" class="font-serif text-xl sm:text-2xl font-semibold leading-tight truncate mt-1">Loading...</div>
+                            <div id="hudStartTitle" class="font-serif text-xl sm:text-2xl font-semibold leading-tight truncate mt-1 drop-shadow-sm">Loading...</div>
                         </div>
-                        <div class="flex items-center gap-3 shrink-0 text-right">
+                        <div class="flex items-center gap-2.5 shrink-0 text-right px-2.5 py-1.5 rounded-xl bg-black/30 backdrop-blur-sm border border-white/10">
                             <div>
                                 <div class="text-[9px] font-mono uppercase tracking-wider text-[#A7DFCE]">Hops</div>
-                                <div id="hudHops" class="font-mono text-xl font-bold leading-none mt-0.5">0</div>
+                                <div id="hudHops" class="font-mono text-lg sm:text-xl font-bold leading-none mt-0.5">0</div>
                             </div>
                             <div>
                                 <div class="text-[9px] font-mono uppercase tracking-wider text-[#A7DFCE]">Time</div>
-                                <div id="hudTimer" class="font-mono text-xl font-bold leading-none mt-0.5">00:00</div>
+                                <div id="hudTimer" class="font-mono text-lg sm:text-xl font-bold leading-none mt-0.5">00:00</div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/15">
-                        <button id="stepBackBtn" type="button" disabled class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold transition-colors">
+                    <div class="relative z-10 flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/15">
+                        <button id="stepBackBtn" type="button" disabled class="px-2.5 py-1 rounded-lg bg-black/30 hover:bg-black/45 backdrop-blur-sm border border-white/15 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold transition-colors">
                             ← Back
                         </button>
-                        <button id="restartRunBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors">
+                        <button id="restartRunBtn" type="button" class="px-2.5 py-1 rounded-lg bg-black/25 hover:bg-black/40 backdrop-blur-sm border border-white/15 text-xs font-semibold transition-colors">
                             Restart
                         </button>
-                        <button id="newRandomBtn" type="button" class="hidden ml-auto px-2.5 py-1 rounded-lg bg-[#D4A459]/25 hover:bg-[#D4A459]/40 text-[#FCE9BE] text-xs font-semibold transition-colors">
+                        <button id="newRandomBtn" type="button" class="hidden ml-auto px-2.5 py-1 rounded-lg bg-[#D4A459]/35 hover:bg-[#D4A459]/50 backdrop-blur-sm border border-[#F5D37B]/30 text-[#FCE9BE] text-xs font-semibold transition-colors">
                             New Pair ↻
                         </button>
                     </div>
                 </div>
 
                 <!-- Right: Clickable To Target Brief Card (Opens Target Dossier) -->
-                <button id="targetBriefCardBtn" type="button" class="md:col-span-7 text-left relative rounded-2xl bg-[#FBF8F1]/90 dark:bg-[#1B1510]/90 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] hover:border-[#8F342A]/70 dark:hover:border-[#D97568]/70 p-4 catalog-card transition-all group">
+                <button id="targetBriefCardBtn" type="button" class="md:col-span-7 text-left relative rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] hover:border-[#8F342A]/70 dark:hover:border-[#D97568]/70 p-4 catalog-card transition-all group">
                     <!-- Pixel Burgundy Ribbon Bookmark -->
                     <svg class="pixel-art absolute -top-1 right-4 w-4 h-6 pointer-events-none" viewBox="0 0 8 12" fill="none" aria-hidden="true">
                         <rect x="0" y="0" width="8" height="10" fill="#8F342A"/>
@@ -1761,22 +2100,22 @@
                         <rect x="3" y="0" width="2" height="8" fill="#D4A459" opacity="0.55"/>
                     </svg>
 
-                    <div class="flex items-start gap-3.5 pr-4">
+                    <span class="flex items-start gap-3.5 pr-4">
                         <img id="hudTargetThumb" src="" alt="" referrerpolicy="no-referrer" class="hidden w-14 h-14 rounded-xl object-cover border border-[#DDD2C0] dark:border-[#3A2F25] shrink-0 bg-[#EFE7D8] dark:bg-[#261E18]">
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-2">
+                        <span class="min-w-0 flex-1 block">
+                            <span class="flex items-center gap-2">
                                 <span class="text-[10px] font-mono uppercase tracking-widest text-[#8F342A] dark:text-[#E08A7E] font-bold">To Target</span>
                                 <span class="text-[10px] font-mono text-[#8A7967] dark:text-[#9E8E7B] group-hover:text-[#8F342A] dark:group-hover:text-[#E08A7E] transition-colors">Inspect ↗</span>
-                            </div>
-                            <div id="hudTargetTitle" class="font-serif text-xl sm:text-2xl font-semibold text-[#231B14] dark:text-[#F4EDE0] leading-tight truncate mt-0.5">Loading...</div>
-                            <p id="hudTargetBrief" class="text-xs text-[#635344] dark:text-[#B8A994] line-clamp-2 mt-1 leading-relaxed"></p>
-                        </div>
-                    </div>
+                            </span>
+                            <span id="hudTargetTitle" class="block font-serif text-xl sm:text-2xl font-semibold text-[#231B14] dark:text-[#F4EDE0] leading-tight truncate mt-0.5">Loading...</span>
+                            <span id="hudTargetBrief" class="block text-xs text-[#635344] dark:text-[#B8A994] line-clamp-2 mt-1 leading-relaxed"></span>
+                        </span>
+                    </span>
                 </button>
             </div>
 
             <!-- Breadcrumb Trail -->
-            <div id="pathTrailContainer" class="pointer-events-auto rounded-xl bg-[#FBF8F1]/90 dark:bg-[#1B1510]/90 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] px-3.5 py-2 flex items-center gap-1.5 overflow-x-auto text-xs"></div>
+            <div id="pathTrailContainer" class="pointer-events-auto rounded-xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] px-3.5 py-2 flex items-center gap-1.5 overflow-x-auto text-xs"></div>
 
             <!-- Collapsible Multiplayer Live Race Leaderboard -->
             <div id="mpLiveBar" class="hidden pointer-events-auto rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#8F342A]/35 dark:border-[#B04539]/45 overflow-hidden catalog-card">
@@ -1792,10 +2131,10 @@
             </div>
 
             <!-- Main Wikipedia Article Card -->
-            <article id="articleCard" class="pointer-events-auto rounded-3xl bg-[#FBF8F1]/90 dark:bg-[#1B1510]/90 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] overflow-hidden catalog-card">
+            <article id="articleCard" class="pointer-events-auto rounded-3xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] overflow-hidden catalog-card">
 
                 <!-- Compact Horizontal Article Header -->
-                <div class="px-4 sm:px-6 py-4 border-b border-[#E5DBC8] dark:border-[#322820] flex items-center gap-3.5 sm:gap-4 bg-[#F7F2E8]/80 dark:bg-[#211A14]/80">
+                <div class="px-4 sm:px-6 py-4 border-b border-[#E5DBC8] dark:border-[#322820] flex items-center gap-3.5 sm:gap-4 bg-[#F7F2E8]/90 dark:bg-[#211A14]/90">
                     <!-- Thumbnail / Monogram Slot -->
                     <div class="relative shrink-0">
                         <button id="articleHeroImgBtn" type="button" class="hidden group relative rounded-xl overflow-hidden border border-[#DDD2C0] dark:border-[#3A2F25] focus:outline-none">
@@ -1826,7 +2165,7 @@
                 </div>
 
                 <!-- Slim Cross-Reference Link Search Toolbar -->
-                <div class="px-4 sm:px-6 py-2.5 border-b border-[#E5DBC8] dark:border-[#322820] bg-[#FBF8F1]/80 dark:bg-[#19130F]/80">
+                <div class="px-4 sm:px-6 py-2.5 border-b border-[#E5DBC8] dark:border-[#322820] bg-[#FBF8F1]/90 dark:bg-[#19130F]/90">
                     <div class="flex items-center gap-2">
                         <div class="relative flex-1">
                             <svg class="w-4 h-4 text-[#8A7967] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1893,7 +2232,7 @@
         <div class="modal-pop w-full max-w-lg my-auto rounded-3xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#DDD2C0] dark:border-[#3A2F25] p-5 sm:p-6 shadow-2xl space-y-5">
             <div class="flex items-start justify-between gap-3">
                 <div>
-                    <span id="victoryBadge" class="text-[10px] font-mono uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#235347]/12 dark:bg-[#79CBB3]/15 text-[#235347] dark:text-[#8CD4BE] font-bold">Connection Forged</span>
+                    <span id="victoryBadge" class="text-[10px] font-mono uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#235347]/15 dark:bg-[#79CBB3]/15 text-[#235347] dark:text-[#8CD4BE] font-bold">Connection Forged</span>
                     <h2 id="victoryHeadline" class="font-serif text-3xl font-semibold text-[#231B14] dark:text-[#F4EDE0] mt-1">Entry Reached</h2>
                 </div>
                 <button id="closeVictoryBtn" type="button" class="p-2 rounded-xl hover:bg-[#EFE7D8] dark:hover:bg-[#2B221B] text-[#736353] dark:text-[#A89882]">✕</button>
@@ -2176,9 +2515,13 @@
             won: false,
             soundEnabled: true,
             currentArticle: null,
-            indexedLinks: [], // [{ text, target, elements: [...] }]
+            indexedLinks: [],
             lastResult: null,
-            autocompleteTimers: {}
+            autocompleteTimers: {},
+            navRequestId: 0,
+            briefRequestId: 0,
+            startThumbRequestId: 0,
+            hubThumbCacheKey: ''
         };
 
         const mp = {
@@ -2188,9 +2531,9 @@
             myId: '',
             myName: 'Scholar',
             mode: 'random',
-            connections: new Map(), // host -> guest conns
-            hostConn: null,         // guest -> host conn
-            players: new Map(),     // id -> { id, name, hops, currentArticle, finished, finishTime, path }
+            connections: new Map(),
+            hostConn: null,
+            players: new Map(),
             raceActive: false,
             racePair: null
         };
@@ -2295,7 +2638,7 @@
         }
 
         /* =========================================================
-           4. FIXED WIKIPEDIA API & IMAGE LOADING PIPELINE
+           4. WIKIPEDIA API & IMAGE LOADING PIPELINE
            ========================================================= */
         async function fetchWikiSummary(title) {
             const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`;
@@ -2306,17 +2649,29 @@
 
         async function fetchWikiPageImage(title) {
             try {
-                const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&pithumbsize=500&pilicense=any&redirects=1&format=json&origin=*`;
+                const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&piprop=thumbnail|original&pithumbsize=500&pilicense=any&redirects=1&format=json&origin=*`;
                 const res = await fetch(url);
                 if (!res.ok) return null;
                 const data = await res.json();
                 const pages = data?.query?.pages;
                 if (!pages) return null;
                 const first = Object.values(pages)[0];
-                return first?.thumbnail?.source || null;
+                return first?.thumbnail?.source || first?.original?.source || null;
             } catch (e) {
                 return null;
             }
+        }
+
+        async function fetchWikiImageCandidates(title) {
+            const [summary, pageImg] = await Promise.all([
+                fetchWikiSummary(title).catch(() => null),
+                fetchWikiPageImage(title).catch(() => null)
+            ]);
+            return [
+                pageImg,
+                summary?.thumbnail?.source,
+                summary?.originalimage?.source
+            ].filter((v, i, a) => v && a.indexOf(v) === i);
         }
 
         async function fetchWikiCategories(title) {
@@ -2338,17 +2693,34 @@
         }
 
         function loadImageWithFallback(imgEl, urls, onSuccess, onFail) {
+            const token = (imgEl._loadToken = (imgEl._loadToken || 0) + 1);
             const list = (urls || []).filter(Boolean);
             let idx = 0;
+
+            imgEl.onload = null;
+            imgEl.onerror = null;
+
             function tryNext() {
+                if (imgEl._loadToken !== token) return;
                 if (idx >= list.length) {
+                    imgEl.removeAttribute('src');
                     if (onFail) onFail();
                     return;
                 }
                 const src = list[idx++];
                 imgEl.referrerPolicy = 'no-referrer';
-                imgEl.onload = () => { if (onSuccess) onSuccess(src); };
-                imgEl.onerror = () => tryNext();
+                if (imgEl.getAttribute('src') === src && imgEl.complete && imgEl.naturalWidth > 0) {
+                    if (onSuccess) onSuccess(src);
+                    return;
+                }
+                imgEl.onload = () => {
+                    if (imgEl._loadToken !== token) return;
+                    if (onSuccess) onSuccess(src);
+                };
+                imgEl.onerror = () => {
+                    if (imgEl._loadToken !== token) return;
+                    tryNext();
+                };
                 imgEl.src = src;
             }
             tryNext();
@@ -2384,8 +2756,8 @@
             const canonicalTitle = normalizeTitle(parseRes.parse.title);
             const rawHtml = parseRes.parse.text['*'];
             const images = [
-                pageImg,
                 summary?.thumbnail?.source,
+                pageImg,
                 summary?.originalimage?.source
             ].filter((v, i, a) => v && a.indexOf(v) === i);
 
@@ -2419,7 +2791,7 @@
                 pills.classList.add('hidden');
                 pills.classList.remove('flex');
             } else {
-                header.className = 'sticky top-0 z-40 transition-colors duration-200 bg-[#FBF8F1]/90 dark:bg-[#19130F]/90 backdrop-blur-md border-b border-[#DDD2C0] dark:border-[#322820] pointer-events-auto';
+                header.className = 'sticky top-0 z-40 transition-colors duration-200 bg-[#FBF8F1]/95 dark:bg-[#19130F]/95 backdrop-blur-md border-b border-[#DDD2C0] dark:border-[#322820] pointer-events-auto';
                 brand.classList.remove('invisible');
                 pills.classList.remove('hidden');
                 pills.classList.add('flex');
@@ -2459,6 +2831,58 @@
             document.getElementById('hubCompletedBadge').classList.toggle('hidden', !solvedToday);
             document.getElementById('hubViewDailyStatsBtn').classList.toggle('hidden', !solvedToday);
             document.getElementById('hubPlayDailyLabel').textContent = solvedToday ? 'Replay Daily Tether' : 'Play Daily Tether';
+
+            loadHubDailyThumbs(daily);
+        }
+
+        async function loadHubDailyThumbs(daily) {
+            const startThumbEl = document.getElementById('hubDailyStartThumb');
+            const targetThumbEl = document.getElementById('hubDailyTargetThumb');
+            const startScrimEl = document.getElementById('hubDailyStartScrim');
+            const targetScrimEl = document.getElementById('hubDailyTargetScrim');
+            const startLabelEl = document.getElementById('hubDailyStartLabel');
+            const targetLabelEl = document.getElementById('hubDailyTargetLabel');
+            const startTitleEl = document.getElementById('hubDailyStart');
+            const targetTitleEl = document.getElementById('hubDailyTarget');
+            if (!startThumbEl || !targetThumbEl) return;
+
+            const cacheKey = `${daily.dateKey}|${daily.start}|${daily.target}`;
+            if (state.hubThumbCacheKey === cacheKey) return;
+            state.hubThumbCacheKey = cacheKey;
+
+            const setCardVisual = (hasImg, thumbEl, scrimEl, labelEl, titleEl, isTarget) => {
+                thumbEl.classList.toggle('hidden', !hasImg);
+                scrimEl?.classList.toggle('hidden', !hasImg);
+                if (hasImg) {
+                    labelEl.className = `text-[10px] font-mono uppercase tracking-widest ${isTarget ? 'text-[#F8BEB6]' : 'text-[#A7DFCE]'} font-bold drop-shadow-sm`;
+                    titleEl.className = 'font-serif text-2xl sm:text-3xl font-semibold text-[#FBF8F1] leading-tight truncate mt-0.5 drop-shadow-sm';
+                } else {
+                    labelEl.className = `text-[10px] font-mono uppercase tracking-widest ${isTarget ? 'text-[#8F342A] dark:text-[#E08A7E]' : 'text-[#235347] dark:text-[#79CBB3]'} font-bold`;
+                    titleEl.className = 'font-serif text-2xl sm:text-3xl font-semibold text-[#231B14] dark:text-[#F4EDE0] leading-tight truncate mt-0.5';
+                }
+            };
+
+            setCardVisual(false, startThumbEl, startScrimEl, startLabelEl, startTitleEl, false);
+            setCardVisual(false, targetThumbEl, targetScrimEl, targetLabelEl, targetTitleEl, true);
+
+            const [startImages, targetImages] = await Promise.all([
+                fetchWikiImageCandidates(daily.start),
+                fetchWikiImageCandidates(daily.target)
+            ]);
+            if (state.hubThumbCacheKey !== cacheKey) return;
+
+            if (startImages.length) {
+                loadImageWithFallback(startThumbEl, startImages, () => {
+                    startThumbEl.alt = daily.start;
+                    setCardVisual(true, startThumbEl, startScrimEl, startLabelEl, startTitleEl, false);
+                }, () => setCardVisual(false, startThumbEl, startScrimEl, startLabelEl, startTitleEl, false));
+            }
+            if (targetImages.length) {
+                loadImageWithFallback(targetThumbEl, targetImages, () => {
+                    targetThumbEl.alt = daily.target;
+                    setCardVisual(true, targetThumbEl, targetScrimEl, targetLabelEl, targetTitleEl, true);
+                }, () => setCardVisual(false, targetThumbEl, targetScrimEl, targetLabelEl, targetTitleEl, true));
+            }
         }
 
         /* =========================================================
@@ -2478,6 +2902,8 @@
             const badgeLabels = { daily: `DAILY #${getDailyNumber()}`, random: 'RANDOM', custom: 'CUSTOM', multiplayer: 'RACE' };
             document.getElementById('hudModeBadge').textContent = badgeLabels[mode] || 'RUN';
             document.getElementById('hudStartTitle').textContent = state.startTitle;
+            document.getElementById('hudStartThumb').classList.add('hidden');
+            document.getElementById('hudStartScrim')?.classList.add('hidden');
             document.getElementById('hudTargetTitle').textContent = state.targetTitle;
             document.getElementById('hudTargetBrief').textContent = 'Fetching archival brief...';
             document.getElementById('hudTargetThumb').classList.add('hidden');
@@ -2487,29 +2913,64 @@
             document.getElementById('mpLiveBar').classList.toggle('hidden', mode !== 'multiplayer');
 
             setView('game');
+            loadStartThumb(state.startTitle);
             loadTargetBrief(state.targetTitle);
 
             await navigateToArticle(state.startTitle, { isStart: true });
 
-            state.startTime = Date.now();
-            state.timerInterval = setInterval(() => {
-                if (state.won) return;
-                state.elapsedSeconds = Math.floor((Date.now() - state.startTime) / 1000);
-                document.getElementById('hudTimer').textContent = formatTime(state.elapsedSeconds);
-            }, 1000);
+            if (!state.won) {
+                state.startTime = Date.now();
+                state.timerInterval = setInterval(() => {
+                    if (state.won) return;
+                    state.elapsedSeconds = Math.floor((Date.now() - state.startTime) / 1000);
+                    document.getElementById('hudTimer').textContent = formatTime(state.elapsedSeconds);
+                }, 1000);
+            }
+        }
+
+        async function loadStartThumb(title, preloadedImages = null) {
+            const reqId = ++state.startThumbRequestId;
+            const thumbEl = document.getElementById('hudStartThumb');
+            const scrimEl = document.getElementById('hudStartScrim');
+            if (!thumbEl) return;
+
+            try {
+                const images = preloadedImages || await fetchWikiImageCandidates(title);
+                if (reqId !== state.startThumbRequestId) return;
+
+                if (images && images.length) {
+                    loadImageWithFallback(thumbEl, images, () => {
+                        thumbEl.alt = title;
+                        thumbEl.classList.remove('hidden');
+                        scrimEl?.classList.remove('hidden');
+                    }, () => {
+                        thumbEl.classList.add('hidden');
+                        scrimEl?.classList.add('hidden');
+                    });
+                } else {
+                    thumbEl.classList.add('hidden');
+                    scrimEl?.classList.add('hidden');
+                }
+            } catch (e) {
+                if (reqId !== state.startThumbRequestId) return;
+                thumbEl.classList.add('hidden');
+                scrimEl?.classList.add('hidden');
+            }
         }
 
         async function loadTargetBrief(title) {
+            const reqId = ++state.briefRequestId;
             try {
                 const [summary, pageImg, categories] = await Promise.all([
                     fetchWikiSummary(title).catch(() => null),
                     fetchWikiPageImage(title).catch(() => null),
                     fetchWikiCategories(title).catch(() => [])
                 ]);
+                if (reqId !== state.briefRequestId) return;
 
                 const canonical = normalizeTitle(summary?.title || title);
                 state.targetCanonical = canonical;
-                const images = [pageImg, summary?.thumbnail?.source, summary?.originalimage?.source].filter((v, i, a) => v && a.indexOf(v) === i);
+                const images = [summary?.thumbnail?.source, pageImg, summary?.originalimage?.source].filter((v, i, a) => v && a.indexOf(v) === i);
 
                 state.targetDossierCache = {
                     title: canonical,
@@ -2528,7 +2989,12 @@
                 } else {
                     thumbEl.classList.add('hidden');
                 }
+
+                if (!state.won && state.currentArticle && titlesMatch(state.currentArticle.title, canonical)) {
+                    handleVictory();
+                }
             } catch (e) {
+                if (reqId !== state.briefRequestId) return;
                 document.getElementById('hudTargetBrief').textContent = 'Reach this Wikipedia entry through internal links.';
             }
         }
@@ -2569,18 +3035,23 @@
         }
 
         async function navigateToArticle(title, opts = {}) {
+            const reqId = ++state.navRequestId;
             document.getElementById('articleLoading').classList.remove('hidden');
             document.getElementById('articleContent').innerHTML = '';
             clearLinkSearch();
 
             try {
                 const article = await fetchWikiArticle(title);
+                if (reqId !== state.navRequestId) return;
                 state.currentArticle = article;
 
                 if (opts.isStart) {
                     state.path = [article.title];
                     state.startTitle = article.title;
                     document.getElementById('hudStartTitle').textContent = article.title;
+                    if (article.images && article.images.length) {
+                        loadStartThumb(article.title, article.images);
+                    }
                 } else if (!opts.isStepBack) {
                     state.path.push(article.title);
                     sfxHop();
@@ -2600,11 +3071,14 @@
                     handleVictory();
                 }
             } catch (err) {
+                if (reqId !== state.navRequestId) return;
                 console.error(err);
                 showToast('Could not load that Wikipedia entry.');
                 document.getElementById('articleContent').innerHTML = `<p class="text-sm text-[#8F342A] dark:text-[#E08A7E]">Unable to fetch this entry. Try going back or selecting another link.</p>`;
             } finally {
-                document.getElementById('articleLoading').classList.add('hidden');
+                if (reqId === state.navRequestId) {
+                    document.getElementById('articleLoading').classList.add('hidden');
+                }
             }
         }
 
@@ -2711,7 +3185,6 @@
             const countBadge = document.getElementById('searchMatchCount');
             const panel = document.getElementById('searchResultsPanel');
 
-            // Clear old prose highlights
             document.querySelectorAll('#articleContent .wiki-link-highlight').forEach(el => el.classList.remove('wiki-link-highlight'));
 
             if (!q) {
@@ -2787,7 +3260,6 @@
         }
 
         async function computeDailyStanding(dateKey, playerHops, playerSeconds) {
-            // Optional remote community stats hook (if configured)
             let realSamples = getLocalDailyCohort(dateKey);
             if (window.TETHER_STATS_ENDPOINT) {
                 try {
@@ -2799,19 +3271,17 @@
                 } catch (e) {}
             }
 
-            // Deterministic believable daily cohort blended when real samples < 40
             const num = getDailyNumber();
             const rng = mulberry32(num * 99991 + 17);
             const now = new Date();
             const hourProgress = Math.max(0.12, (now.getHours() + now.getMinutes() / 60) / 24);
             const syntheticCount = Math.round((180 + rng() * 240) * hourProgress);
-            const targetMeanHops = 4.6 + rng() * 1.5; // ~4.6 to 6.1 average hops
+            const targetMeanHops = 4.6 + rng() * 1.5;
             const targetMeanSec = 78 + rng() * 64;
 
             const samples = [...realSamples];
             const needed = Math.max(0, syntheticCount - samples.length);
             for (let i = 0; i < needed; i++) {
-                // Box-Muller approximate bell curve clamped to realistic hop counts [2..12]
                 const u1 = Math.max(0.0001, rng());
                 const u2 = rng();
                 const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
@@ -2824,7 +3294,6 @@
             const avgHops = samples.reduce((a, s) => a + s.hops, 0) / total;
             const avgSec = samples.reduce((a, s) => a + s.seconds, 0) / total;
 
-            // Player composite score (hops primary, time tie-breaker)
             const myScore = playerHops * 1000 + playerSeconds;
             let worseCount = 0;
             samples.forEach(s => {
@@ -2858,11 +3327,8 @@
 
             const W = 320, H = 96, padL = 14, padR = 14, baseY = 74, topY = 18;
             const usableW = W - padL - padR;
-
-            // Map percentile [0..100] -> X (higher percentile = further right)
             const pctToX = (p) => padL + (Math.max(2, Math.min(98, p)) / 100) * usableW;
 
-            // Smooth normal bell curve y(t)
             const pts = [];
             const N = 64;
             for (let i = 0; i <= N; i++) {
@@ -2880,7 +3346,6 @@
             const youX = pctToX(standing.beatPct);
             const avgX = pctToX(50);
 
-            // Compute Y on curve at youX
             const youT = (youX - padL) / usableW;
             const youZ = (youT - 0.5) / 0.17;
             const youY = baseY - Math.exp(-0.5 * youZ * youZ) * (baseY - topY);
@@ -2895,18 +3360,12 @@
                         <stop offset="100%" stop-color="#235347" stop-opacity="0.06"/>
                     </linearGradient>
                 </defs>
-                <!-- Baseline -->
                 <line x1="${padL}" y1="${baseY}" x2="${W - padR}" y2="${baseY}" stroke="#C9BCA8" stroke-width="1"/>
-                <!-- Full Distribution Fill -->
                 <path d="${fullAreaD}" fill="#B4843E" opacity="0.14"/>
-                <!-- Outperformed Shaded Portion -->
                 <path d="${fullAreaD}" fill="url(#beatGrad)" clip-path="url(#beatClip)"/>
-                <!-- Curve Stroke -->
                 <path d="${lineD}" fill="none" stroke="#235347" stroke-width="2" stroke-linecap="round"/>
-                <!-- AVG Marker -->
                 <line x1="${avgX.toFixed(1)}" y1="${topY - 2}" x2="${avgX.toFixed(1)}" y2="${baseY}" stroke="#B4843E" stroke-width="1.2" stroke-dasharray="3 2.5"/>
                 <text x="${avgX.toFixed(1)}" y="${baseY + 13}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#8A7967">AVG</text>
-                <!-- YOU Pin -->
                 <line x1="${youX.toFixed(1)}" y1="${youY.toFixed(1)}" x2="${youX.toFixed(1)}" y2="${baseY}" stroke="#8F342A" stroke-width="1.8"/>
                 <circle cx="${youX.toFixed(1)}" cy="${youY.toFixed(1)}" r="4.2" fill="#8F342A" stroke="#FBF8F1" stroke-width="1.6"/>
                 <text x="${Math.max(28, Math.min(W - 28, youX)).toFixed(1)}" y="${Math.max(11, youY - 8).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#8F342A">YOU</text>
@@ -2920,7 +3379,7 @@
             state.won = true;
             clearInterval(state.timerInterval);
 
-            const hops = Math.max(1, state.path.length - 1);
+            const hops = Math.max(0, state.path.length - 1);
             const secs = state.elapsedSeconds;
 
             if (state.mode === 'multiplayer' && mp.raceActive) {
@@ -3068,7 +3527,6 @@
                 </div>
             `).join('');
 
-            // Also update live standings bar during race
             const liveBody = document.getElementById('mpLiveStandingsBody');
             if (liveBody) {
                 const sorted = [...arr].sort((a, b) => {
@@ -3122,10 +3580,14 @@
                     mp.connections.delete(conn.peer);
                     mp.players.delete(conn.peer);
                     broadcastPlayersState();
+                    checkMpRaceComplete();
                 });
             });
 
-            mp.peer.on('error', () => showToast('Could not create room. Please retry.'));
+            mp.peer.on('error', () => {
+                teardownPeer();
+                showToast('Could not create room. Please retry.');
+            });
         }
 
         function joinMpRoom(codeOverride) {
@@ -3163,7 +3625,10 @@
                 });
             });
 
-            mp.peer.on('error', () => showToast('Room not found or unavailable.'));
+            mp.peer.on('error', () => {
+                teardownPeer();
+                showToast('Room not found or unavailable.');
+            });
         }
 
         function broadcastFromHost(payload) {
@@ -3206,7 +3671,7 @@
         }
 
         function hostLaunchRace() {
-            if (!mp.isHost) return;
+            if (!mp.isHost) return false;
             let pair;
             if (mp.mode === 'daily') {
                 const d = getDailyPair();
@@ -3214,7 +3679,7 @@
             } else if (mp.mode === 'custom') {
                 const s = document.getElementById('mpCustomStart').value.trim();
                 const t = document.getElementById('mpCustomTarget').value.trim();
-                if (!s || !t || titlesMatch(s, t)) { showToast('Choose two distinct entries.'); return; }
+                if (!s || !t || titlesMatch(s, t)) { showToast('Choose two distinct entries.'); return false; }
                 pair = { start: s, target: t };
             } else {
                 pair = getRandomPair();
@@ -3224,6 +3689,7 @@
             broadcastPlayersState();
             broadcastFromHost({ type: 'start_race', start: pair.start, target: pair.target });
             runMpCountdownAndStart(pair.start, pair.target);
+            return true;
         }
 
         function runMpCountdownAndStart(start, target) {
@@ -3278,17 +3744,11 @@
         function checkMpRaceComplete() {
             if (!mp.isHost || !mp.raceActive) return;
             const arr = Array.from(mp.players.values());
-            if (arr.some(p => p.finished)) {
-                const sorted = [...arr].sort((a, b) => {
-                    if (a.finished && !b.finished) return -1;
-                    if (!a.finished && b.finished) return 1;
-                    return (a.hops - b.hops) || (a.finishTime - b.finishTime);
-                });
-                if (arr.every(p => p.finished)) {
-                    mp.raceActive = false;
-                    broadcastFromHost({ type: 'podium', results: sorted });
-                    showMpPodium(sorted);
-                }
+            if (arr.length && arr.every(p => p.finished)) {
+                const sorted = [...arr].sort((a, b) => (a.hops - b.hops) || (a.finishTime - b.finishTime));
+                mp.raceActive = false;
+                broadcastFromHost({ type: 'podium', results: sorted });
+                showMpPodium(sorted);
             }
         }
 
@@ -3358,13 +3818,66 @@
         }
 
         /* =========================================================
-           11. PERIODIC WALKING ACADEMY FAMILIAR CAT (INTERACTIVE)
+           11. SCENE FX SPAWNER & WALKING ACADEMY FAMILIAR CAT
            ========================================================= */
-        let spawnSceneFx = () => {};
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        const byId_ = (id) => document.getElementById(id);
+
+        function spawnSceneFx(x, y, type = 'sparkle') {
+            const layer = byId_('sceneFxLayer');
+            if (!layer) return;
+            const g = document.createElementNS(SVG_NS, 'g');
+            g.setAttribute('transform', `translate(${Number(x).toFixed(1)}, ${Number(y).toFixed(1)})`);
+            const inner = document.createElementNS(SVG_NS, 'g');
+            inner.setAttribute('class', 'scene-fx-pop');
+
+            if (type === 'heart') {
+                inner.innerHTML = `
+                    <rect x="-3" y="-2" width="2" height="2" fill="#E05D6F"/>
+                    <rect x="1" y="-2" width="2" height="2" fill="#E05D6F"/>
+                    <rect x="-4" y="0" width="8" height="2" fill="#E05D6F"/>
+                    <rect x="-2" y="2" width="4" height="2" fill="#E05D6F"/>
+                    <rect x="-1" y="4" width="2" height="1.5" fill="#E05D6F"/>
+                `;
+            } else if (type === 'frost') {
+                inner.innerHTML = `
+                    <rect x="-1" y="-4" width="2" height="8" fill="#B8F3FF"/>
+                    <rect x="-4" y="-1" width="8" height="2" fill="#B8F3FF"/>
+                    <rect x="-3" y="-3" width="1.6" height="1.6" fill="#FFFFFF"/>
+                    <rect x="1.4" y="1.4" width="1.6" height="1.6" fill="#7CE3F5"/>
+                    <rect x="1.4" y="-3" width="1.6" height="1.6" fill="#7CE3F5"/>
+                    <rect x="-3" y="1.4" width="1.6" height="1.6" fill="#FFFFFF"/>
+                `;
+            } else if (type === 'aura') {
+                inner.innerHTML = `
+                    <rect x="-5" y="-4" width="2.2" height="4.5" fill="#9333EA"/>
+                    <rect x="3" y="-5" width="2.2" height="5" fill="#E11D48"/>
+                    <rect x="-1" y="-7" width="2.2" height="6" fill="#C084FC"/>
+                    <rect x="-7" y="0" width="2" height="3" fill="#4C1D95"/>
+                    <rect x="5" y="1" width="2" height="3" fill="#A855F7"/>
+                `;
+            } else if (type === 'feather') {
+                inner.innerHTML = `
+                    <rect x="-2" y="-3" width="4" height="2" fill="#FBF8F1"/>
+                    <rect x="-1" y="-1" width="3" height="3" fill="#EFE6D5"/>
+                    <rect x="0" y="2" width="1.2" height="3" fill="#B4843E"/>
+                `;
+            } else {
+                inner.innerHTML = `
+                    <rect x="-1" y="-4" width="2" height="8" fill="#FFF3B8"/>
+                    <rect x="-4" y="-1" width="8" height="2" fill="#FFF3B8"/>
+                    <rect x="-2" y="-2" width="4" height="4" fill="#F8D26A"/>
+                `;
+            }
+
+            g.appendChild(inner);
+            layer.appendChild(g);
+            setTimeout(() => g.remove(), 980);
+        }
 
         function initAcademyCatWalker() {
-            const catGroup = document.getElementById('academyCatGroup');
-            const catSprite = document.getElementById('academyCatSprite');
+            const catGroup = byId_('academyCatGroup');
+            const catSprite = byId_('academyCatSprite');
             if (!catGroup || !catSprite) return;
 
             let dir = 1;
@@ -3373,85 +3886,81 @@
 
             catGroup.addEventListener('click', (e) => {
                 e.stopPropagation();
-                catPausedUntil = performance.now() + 2600;
+                catPausedUntil = performance.now() + 3400;
+                catGroup.classList.remove('cat-walking');
+                catGroup.classList.add('cat-sitting');
                 playTone(620, 0.08, 'sine', 0.055, 0);
                 playTone(840, 0.14, 'sine', 0.05, 0.06);
-                spawnSceneFx(curX + 4, 150, '♥', '#E0786B');
+                spawnSceneFx(curX + 2, 142, 'heart');
             });
 
-            let walking = false;
-            let stepTimer = 0;
-            let stepToggle = false;
-            let lastT = 0;
-
-            function setCat() {
-                catGroup.setAttribute('transform', `translate(${curX.toFixed(1)}, 12) scale(${dir}, 1)`);
+            function scheduleNextWalk(delayMs) {
+                setTimeout(runCatWalk, delayMs);
             }
 
-            function walkFrame(t) {
-                if (!walking) return;
-                const dt = Math.min(0.1, (t - lastT) / 1000);
-                lastT = t;
-                if (t >= catPausedUntil) {
-                    curX += dir * 24 * dt;
-                    stepTimer += dt;
-                    if (stepTimer > 0.18) {
-                        stepTimer = 0;
-                        stepToggle = !stepToggle;
-                        catGroup.classList.toggle('cat-step-a', stepToggle);
-                        catGroup.classList.toggle('cat-step-b', !stepToggle);
-                    }
-                    catGroup.classList.add('cat-walking');
-                } else {
-                    catGroup.classList.remove('cat-walking');
-                }
-                setCat();
-                if ((dir > 0 && curX > 395) || (dir < 0 && curX < -35)) {
-                    walking = false;
-                    catGroup.setAttribute('opacity', '0');
-                    catGroup.classList.remove('cat-walking');
-                    scheduleNext();
-                    return;
-                }
-                requestAnimationFrame(walkFrame);
-            }
+            function runCatWalk() {
+                const startX = dir === 1 ? -24 : 384;
+                const endX = dir === 1 ? 384 : -24;
+                const pauseX = Math.random() < 0.65 ? (158 + Math.random() * 44) : null;
+                curX = startX;
+                catPausedUntil = 0;
+                let alreadyPaused = false;
+                let lastTime = performance.now();
+                let stepTick = 0;
 
-            function startWalk() {
-                dir = Math.random() < 0.5 ? 1 : -1;
-                curX = dir > 0 ? -30 : 390;
-                walking = true;
+                catSprite.setAttribute('transform', dir === 1 ? 'scale(1,1)' : 'scale(-1,1)');
+                catGroup.setAttribute('transform', `translate(${curX.toFixed(1)}, 12)`);
                 catGroup.setAttribute('opacity', '1');
-                lastT = performance.now();
-                requestAnimationFrame(walkFrame);
+                catGroup.classList.remove('cat-sitting');
+                catGroup.classList.add('cat-walking', 'cat-step-a');
+
+                function frame(now) {
+                    const dt = Math.min(0.08, (now - lastTime) / 1000);
+                    lastTime = now;
+
+                    if (now < catPausedUntil) {
+                        catGroup.classList.remove('cat-walking');
+                        catGroup.classList.add('cat-sitting');
+                        requestAnimationFrame(frame);
+                        return;
+                    }
+
+                    catGroup.classList.remove('cat-sitting');
+                    catGroup.classList.add('cat-walking');
+                    stepTick += dt;
+                    if (stepTick >= 0.18) {
+                        stepTick = 0;
+                        const isA = catGroup.classList.contains('cat-step-a');
+                        catGroup.classList.toggle('cat-step-a', !isA);
+                        catGroup.classList.toggle('cat-step-b', isA);
+                    }
+
+                    curX += dir * 22 * dt;
+                    catGroup.setAttribute('transform', `translate(${curX.toFixed(1)}, 12)`);
+
+                    if (pauseX !== null && !alreadyPaused && ((dir === 1 && curX >= pauseX) || (dir === -1 && curX <= pauseX))) {
+                        alreadyPaused = true;
+                        catPausedUntil = now + 2200 + Math.random() * 1800;
+                    }
+
+                    if ((dir === 1 && curX >= endX) || (dir === -1 && curX <= endX)) {
+                        catGroup.setAttribute('opacity', '0');
+                        catGroup.classList.remove('cat-walking', 'cat-sitting', 'cat-step-a', 'cat-step-b');
+                        dir *= -1;
+                        scheduleNextWalk(18000 + Math.random() * 18000);
+                        return;
+                    }
+                    requestAnimationFrame(frame);
+                }
+                requestAnimationFrame(frame);
             }
 
-            function scheduleNext() {
-                setTimeout(startWalk, 25000 + Math.random() * 35000);
-            }
-            setTimeout(startWalk, 7000);
+            scheduleNextWalk(5500);
         }
 
         /* =========================================================
-           12. SCENE FX, LIVE SKY, WEATHER & WINDOW EVENTS
+           12. REAL-TIME LOCAL SKY & PERIODIC WEATHER
            ========================================================= */
-        const SVG_NS = 'http://www.w3.org/2000/svg';
-        const byId_ = (id) => document.getElementById(id);
-
-        spawnSceneFx = (x, y, glyph, color) => {
-            const layer = byId_('sceneFxLayer');
-            if (!layer) return;
-            const t = document.createElementNS(SVG_NS, 'text');
-            t.setAttribute('x', x);
-            t.setAttribute('y', y);
-            t.setAttribute('font-size', '8');
-            t.setAttribute('text-anchor', 'middle');
-            t.setAttribute('fill', color || '#F8DE8B');
-            t.setAttribute('class', 'scene-fx-pop');
-            t.textContent = glyph || '✦';
-            layer.appendChild(t);
-            setTimeout(() => t.remove(), 1000);
-        };
-
         const SKY_PALETTES = {
             day: {
                 sky: ['#89B6CC', '#C4DCDE', '#EFE4CA'], mtnFar: '#B5C6C5', mtnNear: '#9FB2B1',
@@ -3478,16 +3987,8 @@
                 cloud: '#5A6A8C', cloudOp: 0.45, beam: '#BFD4FF', beamOp: 0.14, glow: '#FFAE63', glowOp: 0
             }
         };
-        const PHASE_REP_HOUR = { sunrise: 6.2, day: 12, sunset: 18.3, night: 23 };
-        const PHASE_ICON = { sunrise: '🌅', day: '☀', sunset: '🌇', night: '☾' };
-        const WEATHER_META = {
-            clear: { icon: '✦', label: 'Clear' },
-            rain: { icon: '☂', label: 'Rain' },
-            snow: { icon: '❄', label: 'Snow' },
-            wind: { icon: '≋', label: 'Wind' }
-        };
-        const PHASE_ORDER = [null, 'sunrise', 'day', 'sunset', 'night'];
-        const sky = { override: null, weather: 'clear' };
+        const WEATHER_TYPES = ['clear', 'rain', 'snow', 'wind'];
+        const sky = { weather: 'clear' };
 
         function liveHour() {
             const d = new Date();
@@ -3502,8 +4003,8 @@
         }
 
         function applySky() {
-            const phase = sky.override || phaseForHour(liveHour());
-            const h = sky.override ? PHASE_REP_HOUR[phase] : liveHour();
+            const h = liveHour();
+            const phase = phaseForHour(h);
             const p = SKY_PALETTES[phase];
 
             byId_('skyStop0').setAttribute('stop-color', p.sky[0]);
@@ -3535,7 +4036,6 @@
             bd.setProperty('--beam-op', raining ? p.beamOp * 0.4 : p.beamOp);
             byId_('windowLightBeams').setAttribute('opacity', raining ? 0.4 : 1);
 
-            // Sun & moon arcs
             const sunT = Math.max(0, Math.min(1, (h - 6) / 12));
             const sun = byId_('skySunGroup');
             const sunX = 118 + 124 * sunT;
@@ -3549,185 +4049,472 @@
             const moonY = 112 - 84 * Math.sin(Math.PI * Math.max(0, Math.min(1, moonT)));
             moon.setAttribute('transform', `translate(${moonX.toFixed(1)}, ${Math.max(30, moonY).toFixed(1)})`);
             moon.setAttribute('opacity', phase === 'night' ? 1 : 0);
-            byId_('skyMoonCutout').setAttribute('fill', p.sky[1]);
+            byId_('skyMoonCutout').setAttribute('fill', p.sky[0]);
 
             byId_('skyStarsGroup').setAttribute('opacity', phase === 'night' ? (raining ? 0.3 : 1) : (phase === 'day' ? 0 : 0.28));
             byId_('skyAurora').setAttribute('opacity', phase === 'night' && sky.weather === 'clear' ? 0.85 : 0);
             byId_('eventLanternsGroup').setAttribute('opacity', (phase === 'sunset' || phase === 'night') ? 1 : 0);
 
-            // Status pill
-            const d = new Date();
-            byId_('skyClockText').textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-            byId_('skyPhaseIcon').textContent = PHASE_ICON[phase];
-            byId_('skyPhaseLabel').textContent = sky.override ? `${phase[0].toUpperCase()}${phase.slice(1)} (preview)` : 'Live';
-
-            // Weather layers
             ['Rain', 'Snow', 'Wind'].forEach(n => {
                 byId_(`weather${n}Group`).classList.toggle('hidden', sky.weather !== n.toLowerCase());
             });
-            const wm = WEATHER_META[sky.weather];
-            byId_('skyWeatherIcon').textContent = wm.icon;
-            byId_('skyWeatherLabel').textContent = wm.label;
-        }
-
-        function cycleWeather() {
-            const keys = Object.keys(WEATHER_META);
-            sky.weather = keys[(keys.indexOf(sky.weather) + 1) % keys.length];
-            applySky();
         }
 
         function initSky() {
-            byId_('skyPhaseBtn').addEventListener('click', () => {
-                const i = PHASE_ORDER.indexOf(sky.override);
-                sky.override = PHASE_ORDER[(i + 1) % PHASE_ORDER.length];
-                applySky();
-            });
-            byId_('skyWeatherBtn').addEventListener('click', cycleWeather);
-            byId_('windowSkyHit').addEventListener('click', cycleWeather);
             applySky();
             setInterval(applySky, 30000);
 
-            // Occasional automatic weather
-            setInterval(() => {
-                if (Math.random() < 0.3) {
-                    const keys = Object.keys(WEATHER_META);
-                    sky.weather = Math.random() < 0.4 ? 'clear' : keys[Math.floor(Math.random() * keys.length)];
-                    applySky();
-                }
-            }, 120000);
-
-            // Interactive sun / moon / clouds
-            byId_('skySunGroup').addEventListener('click', () => { spawnSceneFx(180, 60, '☼', '#FFE69E'); playTone(700, 0.1, 'sine', 0.04); });
-            byId_('skyMoonGroup').addEventListener('click', () => { spawnSceneFx(180, 60, '☾', '#F3DC9B'); playTone(520, 0.12, 'sine', 0.04); });
-            byId_('skyCloudsGroup').addEventListener('click', () => { spawnSceneFx(180, 50, '☁', '#FBF8F1'); });
-        }
-
-        function animateAcross(group, opts) {
-            if (!group || group._busy) return;
-            group._busy = true;
-            const { from, to, y, dur, bob = 0, onTick, onDone } = opts;
-            const start = performance.now();
-            group.setAttribute('opacity', '1');
-            function frame(t) {
-                const k = Math.min(1, (t - start) / dur);
-                const x = from + (to - from) * k;
-                const yy = y + (bob ? Math.sin(k * Math.PI * 6) * bob : 0);
-                const flip = to < from ? -1 : 1;
-                group.setAttribute('transform', `translate(${x.toFixed(1)}, ${yy.toFixed(1)}) scale(${flip}, 1)`);
-                if (onTick) onTick(k, t);
-                if (k < 1) requestAnimationFrame(frame);
-                else {
-                    group.setAttribute('opacity', '0');
-                    group._busy = false;
-                    if (onDone) onDone();
-                }
-            }
-            requestAnimationFrame(frame);
-        }
-
-        function initWindowEvents() {
-            const broom = byId_('eventBroomGroup');
-            const owl = byId_('eventOwlGroup');
-            const wizard = byId_('eventWizardGroup');
-            const meteor = byId_('eventMeteorGroup');
-
-            broom.addEventListener('click', () => { spawnSceneFx(180, 60, '✦', '#7CE3C6'); playTone(660, 0.1, 'triangle', 0.04); });
-            owl.addEventListener('click', () => { spawnSceneFx(180, 70, '✉', '#F6EEDC'); playTone(560, 0.1, 'triangle', 0.04); });
-            wizard.addEventListener('click', () => { spawnSceneFx(180, 130, '✧', '#F8DE8B'); playTone(760, 0.12, 'sine', 0.04); });
-
-            const flyers = [
-                () => {
-                    const ltr = Math.random() < 0.5;
-                    animateAcross(broom, { from: ltr ? 90 : 270, to: ltr ? 270 : 90, y: 36 + Math.random() * 50, dur: 7000 });
-                },
-                () => {
-                    const ltr = Math.random() < 0.5;
-                    let flap = false, last = 0;
-                    animateAcross(owl, {
-                        from: ltr ? 90 : 270, to: ltr ? 270 : 90, y: 56 + Math.random() * 40, dur: 9000, bob: 4,
-                        onTick: (k, t) => { if (t - last > 220) { last = t; flap = !flap; owl.classList.toggle('owl-flap-down', flap); } }
-                    });
-                },
-                () => {
-                    const ltr = Math.random() < 0.5;
-                    let last = 0, a = false;
-                    wizard.classList.add('wizard-walking');
-                    animateAcross(wizard, {
-                        from: ltr ? 96 : 264, to: ltr ? 264 : 96, y: 146, dur: 16000,
-                        onTick: (k, t) => { if (t - last > 260) { last = t; a = !a; wizard.classList.toggle('wizard-step-a', a); wizard.classList.toggle('wizard-step-b', !a); } },
-                        onDone: () => wizard.classList.remove('wizard-walking')
-                    });
-                },
-                () => {
-                    const phase = sky.override || phaseForHour(liveHour());
-                    if (phase !== 'night') return;
-                    const x0 = 140 + Math.random() * 100;
-                    const y0 = 20 + Math.random() * 30;
-                    const start = performance.now();
-                    meteor.setAttribute('opacity', '1');
-                    (function fr(t) {
-                        const k = Math.min(1, (t - start) / 900);
-                        meteor.setAttribute('transform', `translate(${(x0 + k * 70).toFixed(1)}, ${(y0 + k * 32).toFixed(1)})`);
-                        meteor.setAttribute('opacity', String(1 - k));
-                        if (k < 1) requestAnimationFrame(fr);
-                    })(start);
-                }
-            ];
-
-            function scheduleEvent() {
+            // Natural autonomous weather shifts
+            function scheduleNaturalWeather() {
                 setTimeout(() => {
-                    flyers[Math.floor(Math.random() * flyers.length)]();
-                    scheduleEvent();
-                }, 15000 + Math.random() * 25000);
+                    if (sky.weather === 'clear') {
+                        if (Math.random() < 0.45) {
+                            const active = ['rain', 'snow', 'wind'];
+                            sky.weather = active[Math.floor(Math.random() * active.length)];
+                            applySky();
+                        }
+                    } else {
+                        sky.weather = Math.random() < 0.65 ? 'clear' : WEATHER_TYPES[Math.floor(Math.random() * WEATHER_TYPES.length)];
+                        applySky();
+                    }
+                    scheduleNaturalWeather();
+                }, 75000 + Math.random() * 65000);
             }
-            setTimeout(() => flyers[Math.floor(Math.random() * 3)](), 4000);
-            scheduleEvent();
+            scheduleNaturalWeather();
+
+            byId_('skySunGroup').addEventListener('click', (e) => { e.stopPropagation(); spawnSceneFx(180, 60, 'sparkle'); playTone(700, 0.1, 'sine', 0.04); });
+            byId_('skyMoonGroup').addEventListener('click', (e) => { e.stopPropagation(); spawnSceneFx(180, 60, 'sparkle'); playTone(520, 0.12, 'sine', 0.04); });
         }
 
+        /* =========================================================
+           13. WINDOW EVENTS (HUMAN-SCALE SUBARU, PUCK, BROOM, OWL, WIZARD)
+           ========================================================= */
+        function initWindowEvents() {
+            // 1. PUCK FLYING AROUND THE BACKGROUND
+            const puckGroup = byId_('eventPuckGroup');
+            const puckSprite = byId_('eventPuckSprite');
+            if (puckGroup && puckSprite) {
+                let puckX = 132, puckY = 62;
+                let puckBoostUntil = 0;
+
+                puckGroup.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    puckBoostUntil = performance.now() + 1800;
+                    playTone(784, 0.08, 'sine', 0.055, 0);
+                    playTone(1046.5, 0.14, 'triangle', 0.05, 0.07);
+                    spawnSceneFx(puckX, puckY - 4, 'frost');
+                    spawnSceneFx(puckX + 6, puckY + 2, 'frost');
+                });
+
+                function launchPuckFlight(delayMs) {
+                    setTimeout(() => {
+                        const fromLeft = Math.random() < 0.5;
+                        const startX = fromLeft ? 94 : 266;
+                        const endX = fromLeft ? 266 : 94;
+                        const baseY = 38 + Math.random() * 54;
+                        const ampY = 9 + Math.random() * 13;
+                        const freq = 1.5 + Math.random() * 1.3;
+                        const duration = 12500 + Math.random() * 5500;
+                        const startTs = performance.now();
+                        let prevX = startX;
+                        let lastSpark = 0;
+
+                        puckGroup.setAttribute('opacity', '1');
+
+                        function frame(ts) {
+                            const boosted = ts < puckBoostUntil;
+                            const p = Math.min(1, (ts - startTs) / duration);
+                            const swirlX = Math.sin(p * Math.PI * 3) * 8;
+                            puckX = startX + (endX - startX) * p + swirlX;
+                            puckY = baseY + Math.sin(p * Math.PI * freq * 2) * ampY + (boosted ? Math.cos(ts * 0.025) * 4.5 : 0);
+
+                            const facing = puckX >= prevX ? 1 : -1;
+                            prevX = puckX;
+                            puckGroup.setAttribute('transform', `translate(${puckX.toFixed(1)}, ${puckY.toFixed(1)})`);
+                            puckSprite.setAttribute('transform', `scale(${facing}, 1)`);
+
+                            if (boosted && ts - lastSpark > 220) {
+                                lastSpark = ts;
+                                spawnSceneFx(puckX, puckY, 'frost');
+                            }
+
+                            if (p < 1) {
+                                requestAnimationFrame(frame);
+                            } else {
+                                puckGroup.setAttribute('opacity', '0');
+                                launchPuckFlight(4500 + Math.random() * 7000);
+                            }
+                        }
+
+                        requestAnimationFrame(frame);
+                    }, delayMs);
+                }
+
+                launchPuckFlight(1000);
+            }
+
+            // 2. SUBARU NATSUKI (WATCHTOWER ARC — FULL HUMAN SCALE AURA MONSTER WALK)
+            const subaruGroup = byId_('eventSubaruGroup');
+            const subaruSprite = byId_('eventSubaruSprite');
+            let terraceBusy = false;
+
+            if (subaruGroup && subaruSprite) {
+                let subX = 76;
+                let subPausedUntil = 0;
+
+                subaruGroup.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    subPausedUntil = performance.now() + 2600;
+                    playTone(196, 0.12, 'sawtooth', 0.04, 0);
+                    playTone(293.66, 0.16, 'triangle', 0.05, 0.06);
+                    playTone(440, 0.18, 'sine', 0.045, 0.12);
+                    spawnSceneFx(subX, 74, 'aura');
+                    spawnSceneFx(subX - 12, 88, 'aura');
+                    spawnSceneFx(subX + 12, 84, 'aura');
+                });
+
+                function launchSubaruWalk(delayMs) {
+                    setTimeout(() => {
+                        if (terraceBusy) { launchSubaruWalk(15000); return; }
+                        // Rare appearance check (35% chance per cycle)
+                        if (Math.random() > 0.35) {
+                            launchSubaruWalk(75000 + Math.random() * 65000);
+                            return;
+                        }
+                        terraceBusy = true;
+
+                        const dir = Math.random() < 0.5 ? 1 : -1;
+                        subX = dir === 1 ? 74 : 286;
+                        const endX = dir === 1 ? 286 : 74;
+                        const speed = 0.017;
+                        let lastTs = performance.now();
+                        let stepTimer = 0;
+                        let stepToggle = false;
+                        let auraFxTimer = 0;
+
+                        subaruGroup.setAttribute('opacity', '1');
+                        subaruGroup.classList.add('subaru-walking', 'subaru-step-a');
+                        subaruSprite.setAttribute('transform', dir === 1 ? 'scale(1,1)' : 'scale(-1,1)');
+
+                        function frame(ts) {
+                            const dt = Math.min(50, ts - lastTs);
+                            lastTs = ts;
+
+                            if (ts < subPausedUntil) {
+                                subaruGroup.classList.remove('subaru-walking');
+                            } else {
+                                subaruGroup.classList.add('subaru-walking');
+                                subX += dir * speed * dt;
+                                stepTimer += dt;
+                                if (stepTimer > 270) {
+                                    stepTimer = 0;
+                                    stepToggle = !stepToggle;
+                                    subaruGroup.classList.toggle('subaru-step-a', !stepToggle);
+                                    subaruGroup.classList.toggle('subaru-step-b', stepToggle);
+                                }
+                            }
+
+                            auraFxTimer += dt;
+                            if (auraFxTimer > 950 && subX > 100 && subX < 260) {
+                                auraFxTimer = 0;
+                                spawnSceneFx(subX + (Math.random() - 0.5) * 24, 96 - Math.random() * 28, 'aura');
+                            }
+
+                            subaruGroup.setAttribute('transform', `translate(${subX.toFixed(1)}, 154)`);
+
+                            if ((dir === 1 && subX < endX) || (dir === -1 && subX > endX)) {
+                                requestAnimationFrame(frame);
+                            } else {
+                                subaruGroup.setAttribute('opacity', '0');
+                                subaruGroup.classList.remove('subaru-walking');
+                                terraceBusy = false;
+                                launchSubaruWalk(110000 + Math.random() * 90000);
+                            }
+                        }
+
+                        requestAnimationFrame(frame);
+                    }, delayMs);
+                }
+
+                launchSubaruWalk(55000 + Math.random() * 45000);
+            }
+
+            // 3. COURTYARD WIZARD WALKING PAST THE WINDOW TERRACE
+            const wizGroup = byId_('eventWizardGroup');
+            const wizSprite = byId_('eventWizardSprite');
+            if (wizGroup && wizSprite) {
+                let wizX = 92;
+                let wizPausedUntil = 0;
+
+                wizGroup.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    wizPausedUntil = performance.now() + 2000;
+                    playTone(523.25, 0.1, 'triangle', 0.05);
+                    playTone(659.25, 0.14, 'sine', 0.045, 0.08);
+                    spawnSceneFx(wizX + 4, 128, 'sparkle');
+                });
+
+                function launchWizardWalk(delayMs) {
+                    setTimeout(() => {
+                        if (terraceBusy) { launchWizardWalk(6000); return; }
+                        terraceBusy = true;
+
+                        const dir = Math.random() < 0.5 ? 1 : -1;
+                        wizX = dir === 1 ? 92 : 268;
+                        const endX = dir === 1 ? 268 : 92;
+                        let lastTs = performance.now();
+                        let stepTimer = 0;
+                        let stepToggle = false;
+
+                        wizGroup.setAttribute('opacity', '1');
+                        wizGroup.classList.add('wizard-walking', 'wizard-step-a');
+                        wizSprite.setAttribute('transform', dir === 1 ? 'scale(1,1)' : 'scale(-1,1)');
+
+                        function frame(ts) {
+                            const dt = Math.min(50, ts - lastTs);
+                            lastTs = ts;
+                            if (ts < wizPausedUntil) {
+                                wizGroup.classList.remove('wizard-walking');
+                            } else {
+                                wizGroup.classList.add('wizard-walking');
+                                wizX += dir * 0.014 * dt;
+                                stepTimer += dt;
+                                if (stepTimer > 260) {
+                                    stepTimer = 0;
+                                    stepToggle = !stepToggle;
+                                    wizGroup.classList.toggle('wizard-step-a', !stepToggle);
+                                    wizGroup.classList.toggle('wizard-step-b', stepToggle);
+                                }
+                            }
+                            wizGroup.setAttribute('transform', `translate(${wizX.toFixed(1)}, 146)`);
+                            if ((dir === 1 && wizX < endX) || (dir === -1 && wizX > endX)) {
+                                requestAnimationFrame(frame);
+                            } else {
+                                wizGroup.setAttribute('opacity', '0');
+                                wizGroup.classList.remove('wizard-walking');
+                                terraceBusy = false;
+                                launchWizardWalk(24000 + Math.random() * 20000);
+                            }
+                        }
+
+                        requestAnimationFrame(frame);
+                    }, delayMs);
+                }
+
+                launchWizardWalk(18500);
+            }
+
+            // 4. BROOMSTICK APPRENTICE
+            const broomGroup = byId_('eventBroomGroup');
+            const broomSprite = byId_('eventBroomSprite');
+            if (broomGroup && broomSprite) {
+                let broomX = 90, broomY = 44, broomBoost = 1;
+
+                broomGroup.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    broomBoost = 2.4;
+                    playTone(587.33, 0.09, 'triangle', 0.05);
+                    playTone(880, 0.14, 'sine', 0.045, 0.05);
+                    spawnSceneFx(broomX, broomY, 'sparkle');
+                });
+
+                function launchBroom(delayMs) {
+                    setTimeout(() => {
+                        const dir = Math.random() < 0.5 ? 1 : -1;
+                        broomX = dir === 1 ? 88 : 272;
+                        const endX = dir === 1 ? 272 : 88;
+                        const baseY = 30 + Math.random() * 34;
+                        broomBoost = 1;
+                        let lastTs = performance.now();
+
+                        broomGroup.setAttribute('opacity', '1');
+                        broomSprite.setAttribute('transform', dir === 1 ? 'scale(1,1)' : 'scale(-1,1)');
+
+                        function frame(ts) {
+                            const dt = Math.min(50, ts - lastTs);
+                            lastTs = ts;
+                            broomX += dir * 0.036 * broomBoost * dt;
+                            broomY = baseY + Math.sin(ts * 0.004) * 5;
+                            broomGroup.setAttribute('transform', `translate(${broomX.toFixed(1)}, ${broomY.toFixed(1)})`);
+                            if ((dir === 1 && broomX < endX) || (dir === -1 && broomX > endX)) {
+                                requestAnimationFrame(frame);
+                            } else {
+                                broomGroup.setAttribute('opacity', '0');
+                                launchBroom(22000 + Math.random() * 22000);
+                            }
+                        }
+
+                        requestAnimationFrame(frame);
+                    }, delayMs);
+                }
+
+                launchBroom(9000);
+            }
+
+            // 5. MESSENGER OWL
+            const owlGroup = byId_('eventOwlGroup');
+            const owlSprite = byId_('eventOwlSprite');
+            if (owlGroup && owlSprite) {
+                let owlX = 90, owlY = 58;
+
+                owlGroup.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    playTone(415, 0.12, 'sine', 0.05);
+                    playTone(350, 0.18, 'sine', 0.04, 0.1);
+                    spawnSceneFx(owlX, owlY + 4, 'feather');
+                });
+
+                function launchOwl(delayMs) {
+                    setTimeout(() => {
+                        const dir = Math.random() < 0.5 ? 1 : -1;
+                        owlX = dir === 1 ? 90 : 270;
+                        const endX = dir === 1 ? 270 : 90;
+                        const baseY = 44 + Math.random() * 36;
+                        let lastTs = performance.now();
+                        let flapTimer = 0;
+
+                        owlGroup.setAttribute('opacity', '1');
+                        owlSprite.setAttribute('transform', dir === 1 ? 'scale(1,1)' : 'scale(-1,1)');
+
+                        function frame(ts) {
+                            const dt = Math.min(50, ts - lastTs);
+                            lastTs = ts;
+                            owlX += dir * 0.029 * dt;
+                            owlY = baseY + Math.sin(ts * 0.005) * 4;
+                            flapTimer += dt;
+                            if (flapTimer > 210) {
+                                flapTimer = 0;
+                                owlGroup.classList.toggle('owl-flap-down');
+                            }
+                            owlGroup.setAttribute('transform', `translate(${owlX.toFixed(1)}, ${owlY.toFixed(1)})`);
+                            if ((dir === 1 && owlX < endX) || (dir === -1 && owlX > endX)) {
+                                requestAnimationFrame(frame);
+                            } else {
+                                owlGroup.setAttribute('opacity', '0');
+                                launchOwl(26000 + Math.random() * 24000);
+                            }
+                        }
+
+                        requestAnimationFrame(frame);
+                    }, delayMs);
+                }
+
+                launchOwl(14500);
+            }
+
+            // 6. SHOOTING STAR AT NIGHT
+            const meteor = byId_('eventMeteorGroup');
+            if (meteor) {
+                function launchMeteor(delayMs) {
+                    setTimeout(() => {
+                        const phase = phaseForHour(liveHour());
+                        if (phase !== 'night') { launchMeteor(15000); return; }
+                        const x0 = 130 + Math.random() * 90;
+                        const y0 = 20 + Math.random() * 28;
+                        const start = performance.now();
+                        meteor.setAttribute('opacity', '1');
+                        function fr(t) {
+                            const k = Math.min(1, (t - start) / 900);
+                            meteor.setAttribute('transform', `translate(${(x0 + k * 70).toFixed(1)}, ${(y0 + k * 32).toFixed(1)})`);
+                            meteor.setAttribute('opacity', String(1 - k));
+                            if (k < 1) requestAnimationFrame(fr);
+                            else launchMeteor(18000 + Math.random() * 22000);
+                        }
+                        requestAnimationFrame(fr);
+                    }, delayMs);
+                }
+                launchMeteor(11000);
+            }
+        }
+
+        /* =========================================================
+           14. INTERACTIVE DESK PROPS
+           ========================================================= */
         function initDeskObjects() {
-            // Candles (floating & desk): click toggles flames/halos
             document.querySelectorAll('[data-candle-interactive="true"]').forEach(g => {
-                g.addEventListener('click', () => {
+                g.addEventListener('click', (e) => {
+                    e.stopPropagation();
                     const lit = g.dataset.lit !== 'off';
                     g.dataset.lit = lit ? 'off' : 'on';
                     g.querySelectorAll('.candle-lit').forEach(el => { el.style.display = lit ? 'none' : ''; });
                     const fx = Number(g.dataset.fxX), fy = Number(g.dataset.fxY);
-                    if (!isNaN(fx) && !isNaN(fy)) spawnSceneFx(fx, fy, lit ? '💨' : '🔥', '#F6C85F');
+                    if (!isNaN(fx) && !isNaN(fy)) spawnSceneFx(fx, fy, 'sparkle');
                     playTone(lit ? 300 : 520, 0.1, 'sine', 0.04);
                 });
             });
 
             let lampOn = true;
-            byId_('deskLampBtn').addEventListener('click', () => {
+            byId_('deskLampBtn').addEventListener('click', (e) => {
+                e.stopPropagation();
                 lampOn = !lampOn;
                 ['deskLampCone', 'deskLampGlow'].forEach(id => { byId_(id).style.display = lampOn ? '' : 'none'; });
                 byId_('deskLampBulb').setAttribute('fill', lampOn ? '#FFF2BA' : '#6B6252');
                 playTone(lampOn ? 640 : 380, 0.08, 'square', 0.025);
             });
 
-            byId_('deskCrystalBtn').addEventListener('click', () => { spawnSceneFx(112, 150, '✦', '#8AE3D4'); playTone(880, 0.18, 'sine', 0.045); });
+            byId_('deskCrystalBtn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                spawnSceneFx(112, 162, 'frost');
+                playTone(880, 0.18, 'sine', 0.045);
+            });
 
             const apple = byId_('deskAppleBtn');
-            apple.addEventListener('click', () => {
-                apple.classList.remove('apple-hop');
-                void apple.getBoundingClientRect();
-                apple.classList.add('apple-hop');
-                spawnSceneFx(248, 164, '♥', '#E0786B');
-                playTone(420, 0.08, 'triangle', 0.04);
+            const appleStages = [byId_('appleStage0'), byId_('appleStage1'), byId_('appleStage2'), byId_('appleStage3')];
+            const appleShadow = byId_('appleShadow');
+            let appleBites = 0;
+
+            function renderAppleStage(animatePop = false) {
+                appleStages.forEach((el, idx) => {
+                    if (el) el.classList.toggle('hidden', idx !== appleBites);
+                });
+                const eaten = appleBites >= 4;
+                if (appleShadow) appleShadow.classList.toggle('hidden', eaten);
+                apple.style.pointerEvents = eaten ? 'none' : 'auto';
+                if (animatePop && !eaten) {
+                    apple.classList.remove('apple-respawn');
+                    void apple.getBoundingClientRect();
+                    apple.classList.add('apple-respawn');
+                }
+            }
+
+            apple.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (appleBites >= 4) return;
+                appleBites++;
+                renderAppleStage(false);
+
+                playTone(320 + appleBites * 40, 0.06, 'triangle', 0.055, 0);
+                playTone(540 + appleBites * 35, 0.07, 'square', 0.03, 0.03);
+
+                if (appleBites < 4) {
+                    apple.classList.remove('apple-hop');
+                    void apple.getBoundingClientRect();
+                    apple.classList.add('apple-hop');
+                    spawnSceneFx(248, 164, 'sparkle');
+                } else {
+                    spawnSceneFx(248, 164, 'heart');
+                    setTimeout(() => {
+                        appleBites = 0;
+                        renderAppleStage(true);
+                        spawnSceneFx(248, 162, 'sparkle');
+                        playTone(660, 0.1, 'sine', 0.04);
+                    }, 11000);
+                }
             });
 
             const grim = byId_('levitatingGrimoireBtn');
-            grim.addEventListener('click', () => {
+            grim.addEventListener('click', (e) => {
+                e.stopPropagation();
                 grim.classList.remove('grimoire-boost');
                 void grim.getBoundingClientRect();
                 grim.classList.add('grimoire-boost');
-                spawnSceneFx(268, 46, '✧', '#F8DE8B');
+                spawnSceneFx(268, 46, 'sparkle');
                 [523, 659, 784].forEach((n, i) => playTone(n, 0.14, 'sine', 0.04, i * 0.06));
             });
         }
 
         /* =========================================================
-           13. UI WIRING & BOOTSTRAP
+           15. UI WIRING & BOOTSTRAP
            ========================================================= */
         function launchDaily() {
             const d = getDailyPair();
@@ -3739,7 +4526,7 @@
             startGame({ mode: 'random', start: p.start, target: p.target });
         }
 
-        function closeModal(id) { byId_(id).classList.add('hidden'); }
+        function closeModal(id) { byId_(id)?.classList.add('hidden'); }
 
         function applyTheme(dark) {
             document.documentElement.classList.toggle('dark', dark);
@@ -3762,7 +4549,6 @@
         }
 
         function initUI() {
-            // Header controls
             byId_('themeToggleBtn').addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
             byId_('soundToggleBtn').addEventListener('click', () => {
                 state.soundEnabled = !state.soundEnabled;
@@ -3773,14 +4559,12 @@
             byId_('helpBtn').addEventListener('click', () => byId_('helpModal').classList.remove('hidden'));
             byId_('closeHelpBtn').addEventListener('click', () => closeModal('helpModal'));
 
-            // Navigation
             byId_('landingPlayBtn').addEventListener('click', () => { refreshStartScreen(); setView('hub'); });
             byId_('navHomeBrand').addEventListener('click', () => { refreshStartScreen(); setView('hub'); });
             byId_('navBtnDaily').addEventListener('click', launchDaily);
             byId_('navBtnRandom').addEventListener('click', launchRandom);
             byId_('navBtnMultiplayer').addEventListener('click', () => setView('multiplayer'));
 
-            // Hub
             byId_('hubPlayDailyBtn').addEventListener('click', launchDaily);
             byId_('hubViewDailyStatsBtn').addEventListener('click', () => {
                 const r = progress.dailyResults[getTodayKey()];
@@ -3802,7 +4586,6 @@
             wireAutocomplete('mpCustomStart', 'mpCustomStartDropdown');
             wireAutocomplete('mpCustomTarget', 'mpCustomTargetDropdown');
 
-            // Gameplay
             byId_('stepBackBtn').addEventListener('click', () => {
                 if (state.won || state.path.length <= 1) return;
                 state.path.pop();
@@ -3810,6 +4593,7 @@
             });
             byId_('restartRunBtn').addEventListener('click', () => {
                 if (state.mode === 'multiplayer') { showToast('Restart is disabled during a race.'); return; }
+                showToast('Returned to the starting point.');
                 startGame({ mode: state.mode, start: state.startTitle, target: state.targetCanonical || state.targetTitle });
             });
             byId_('newRandomBtn').addEventListener('click', launchRandom);
@@ -3827,7 +4611,6 @@
                 if (a && a.dataset.wikiTarget) { e.preventDefault(); hopToArticle(a.dataset.wikiTarget); }
             });
 
-            // Link search
             byId_('linkSearchInput').addEventListener('input', (e) => handleLinkSearch(e.target.value));
             byId_('clearSearchBtn').addEventListener('click', clearLinkSearch);
             byId_('searchResultsPanel').addEventListener('click', (e) => {
@@ -3845,7 +4628,6 @@
                 }
             });
 
-            // Lightbox
             byId_('articleHeroImgBtn').addEventListener('click', () => {
                 const img = byId_('articleHeroImg');
                 byId_('lightboxImg').src = img.dataset.fullSrc || img.src;
@@ -3854,7 +4636,6 @@
             });
             byId_('closeLightboxBtn').addEventListener('click', () => closeModal('lightboxModal'));
 
-            // Victory modal
             byId_('closeVictoryBtn').addEventListener('click', () => closeModal('victoryModal'));
             byId_('victoryRandomBtn').addEventListener('click', () => { closeModal('victoryModal'); launchRandom(); });
             byId_('copyShareBtn').addEventListener('click', () => {
@@ -3863,16 +4644,19 @@
                 const head = r.mode === 'daily' ? `TETHER Vol. #${getDailyNumber()}` : 'TETHER';
                 let text = `${head}\n${r.start} → ${r.target}\n${r.hops} hops · ${formatTime(r.seconds)}`;
                 if (r.standing) text += ` · Top ${r.standing.topPct}%`;
-                text += `\n${'🟩'.repeat(Math.min(r.hops, 20))}`;
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(text).catch(() => copyTextToClipboard(text));
-                } else {
+                text += `\n${'🟩'.repeat(Math.min(Math.max(1, r.hops), 20))}`;
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).catch(() => copyTextToClipboard(text));
+                    } else {
+                        copyTextToClipboard(text);
+                    }
+                } catch (e) {
                     copyTextToClipboard(text);
                 }
                 showToast('Result copied to clipboard.');
             });
 
-            // Multiplayer lobby
             byId_('mpBackToHubBtn').addEventListener('click', () => { refreshStartScreen(); setView('hub'); });
             byId_('mpCreateRoomBtn').addEventListener('click', createMpRoom);
             byId_('mpJoinRoomBtn').addEventListener('click', () => joinMpRoom());
@@ -3889,7 +4673,11 @@
             byId_('mpLiveToggleBtn').addEventListener('click', () => byId_('mpLiveStandingsBody').classList.toggle('hidden'));
             byId_('closePodiumBtn').addEventListener('click', () => closeModal('mpPodiumModal'));
             byId_('mpReturnLobbyBtn').addEventListener('click', () => { closeModal('mpPodiumModal'); setView('multiplayer'); });
-            byId_('mpNextRoundBtn').addEventListener('click', () => { closeModal('mpPodiumModal'); setView('multiplayer'); hostLaunchRace(); });
+            byId_('mpNextRoundBtn').addEventListener('click', () => {
+                if (hostLaunchRace()) {
+                    closeModal('mpPodiumModal');
+                }
+            });
             byId_('mpCopyResultsBtn').addEventListener('click', () => {
                 const res = byId_('mpPodiumList')._lastResults || [];
                 const text = 'TETHER Race\n' + res.map((p, i) => `${i + 1}. ${p.name} — ${p.finished ? `${p.hops} hops, ${formatTime(p.finishTime)}` : 'DNF'}`).join('\n');
@@ -3897,12 +4685,11 @@
                 showToast('Results copied.');
             });
 
-            // Modal backdrop click & Escape
             ['targetDossierModal', 'victoryModal', 'helpModal', 'lightboxModal', 'mpPodiumModal'].forEach(id => {
                 byId_(id).addEventListener('click', (e) => { if (e.target === byId_(id)) closeModal(id); });
             });
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') ['targetDossierModal', 'victoryModal', 'helpModal', 'lightboxModal'].forEach(closeModal);
+                if (e.key === 'Escape') ['targetDossierModal', 'victoryModal', 'helpModal', 'lightboxModal', 'mpPodiumModal'].forEach(closeModal);
             });
 
             window.addEventListener('resize', () => {
@@ -3912,219 +4699,14 @@
             });
         }
 
-        /* =========================================================
-           12b. RE:ZERO CAST WALKING PAST THE DESK
-           ========================================================= */
-        const REZERO_CAST = {
-            subaru: {
-                name: 'Natsuki Subaru', quote: '"I\'m Natsuki Subaru, and I\'m going to save everyone!"', aura: '#63D2B4',
-                shoe: '#EDEDED', legs: '#252B3F',
-                parts: [
-                    [-6, -22, 4, 6, '#245238'],            // bunched hood behind head
-                    [-6, -20, 12, 16, '#2F6B4A'],           // green cloak
-                    [-5, -19, 2, 12, '#3F8A5F'],            // cloak highlight
-                    [-6, -6, 12, 2, '#245238'],             // cloak hem
-                    [-7, -4, 2, 2, '#245238'], [5, -4, 2, 2, '#245238'], // ragged hem
-                    [1, -19, 3, 12, '#CFC9BC'],             // jersey under cloak
-                    [2, -19, 1, 12, '#B5412F'],             // red stripe
-                    [-5, -21, 11, 3, '#3F8A5F'],            // collar
-                    [1, -26, 5, 5, '#F0D0B0'],              // face
-                    [-3, -30, 9, 4, '#16121C'],             // spiky black hair
-                    [-2, -32, 2, 2, '#16121C'], [1, -32, 2, 2, '#16121C'], [4, -31, 2, 2, '#16121C'],
-                    [-3, -26, 3, 3, '#16121C'],
-                    [4, -24, 1, 1, '#16121C'], [3, -25, 3, 1, '#16121C'],  // sharp eyes
-                    [3, -22, 2, 1, '#B5655A']
-                ]
-            },
-            emilia: {
-                name: 'Emilia', quote: '"Subaru... I will not forget you."', aura: '#BFA8FF',
-                shoe: '#6E4C9E', legs: '#EDE4D6',
-                parts: [
-                    [-8, -28, 5, 22, '#DDE1EE'],        // long silver hair back
-                    [-5, -30, 11, 5, '#E6E9F2'],
-                    [1, -26, 5, 5, '#F6DCC6'],
-                    [4, -24, 1, 1, '#7A4FB5'],
-                    [3, -30, 2, 2, '#8F6BD0'],          // flower
-                    [-4, -21, 9, 11, '#F4F1F8'], [-4, -21, 9, 2, '#6E4C9E'],
-                    [-5, -10, 11, 5, '#F4F1F8'], [-5, -7, 11, 1, '#6E4C9E'],
-                    [6, -27, 4, 4, '#A0A6B0'], [6, -29, 1, 2, '#A0A6B0'], [9, -29, 1, 2, '#A0A6B0'], [8, -26, 1, 1, '#E04A4A'] // Puck
-                ]
-            },
-            rem: {
-                name: 'Rem', quote: '"Rem loves Subaru. Rem will always be by his side."', aura: '#7FB2F0',
-                shoe: '#1C1C24', legs: '#F0F0F0',
-                parts: [
-                    [-5, -29, 11, 5, '#5C8FD6'], [-5, -25, 2, 4, '#5C8FD6'],
-                    [1, -26, 5, 5, '#F6DCC6'], [3, -29, 3, 1, '#5C8FD6'],
-                    [4, -24, 1, 1, '#3E6DB5'],
-                    [-5, -28, 11, 1, '#FFFFFF'], [4, -28, 2, 2, '#FFFFFF'],
-                    [-4, -21, 9, 11, '#2C3552'], [-2, -20, 5, 11, '#F4F1F4'],
-                    [-5, -10, 11, 5, '#2C3552'], [-5, -6, 11, 1, '#F4F1F4']
-                ]
-            },
-            ram: {
-                name: 'Ram', quote: '"Barusu is hopeless. Ram will have to look after him."', aura: '#F2A1C0',
-                shoe: '#1C1C24', legs: '#F0F0F0',
-                parts: [
-                    [-5, -29, 11, 5, '#F2A1C0'], [-5, -25, 2, 4, '#F2A1C0'],
-                    [1, -26, 5, 5, '#F6DCC6'], [3, -29, 3, 1, '#F2A1C0'],
-                    [4, -24, 1, 1, '#D0507A'],
-                    [-5, -28, 11, 1, '#FFFFFF'], [4, -31, 1, 2, '#E8E0D0'],
-                    [-4, -21, 9, 11, '#4A2A44'], [-2, -20, 5, 11, '#F4F1F4'],
-                    [-5, -10, 11, 5, '#4A2A44'], [-5, -6, 11, 1, '#F4F1F4']
-                ]
-            },
-            beatrice: {
-                name: 'Beatrice', quote: '"Betty is not doing this for you, kashira!"', aura: '#E8A0C8',
-                shoe: '#2B2430', legs: '#2B2430', short: true,
-                parts: [
-                    [-8, -21, 3, 11, '#F2D27A'], [6, -21, 3, 11, '#F2D27A'],   // drill twintails
-                    [-5, -24, 11, 5, '#F2D27A'],
-                    [1, -21, 5, 5, '#F6DCC6'], [4, -19, 1, 1, '#3E6DB5'],
-                    [-1, -23, 4, 1, '#B03A6A'],
-                    [-4, -16, 9, 7, '#2B2430'], [-4, -16, 9, 1, '#D96A8F'], [-5, -9, 11, 4, '#D96A8F']
-                ]
-            },
-            roswaal: {
-                name: 'Roswaal L. Mathers', quote: '"Ah, the plan proceeds as written, Subaru-kun~"', aura: '#C05BD0',
-                shoe: '#1A1A2A', legs: '#2A2A50', tall: true,
-                parts: [
-                    [-8, -34, 4, 16, '#2F3D8F'], [-5, -37, 11, 6, '#2F3D8F'],  // long indigo hair
-                    [1, -33, 5, 6, '#F4EDF2'],
-                    [3, -31, 1, 1, '#F2C94C'], [5, -31, 1, 1, '#4F7DD6'],
-                    [5, -29, 1, 1, '#C0398A'],
-                    [-4, -26, 9, 17, '#3B3A7A'], [0, -26, 1, 17, '#D4A843'], [-4, -26, 9, 2, '#B03A8F'],
-                    [-5, -10, 11, 3, '#2B2E6B']
-                ]
-            },
-            reinhard: {
-                name: 'Reinhard van Astrea', quote: '"I am the Sword Saint. I will protect you."', aura: '#7FB2F0',
-                shoe: '#2A2A38', legs: '#EDEFF5',
-                parts: [
-                    [-5, -30, 10, 5, '#C0392B'], [-5, -26, 3, 3, '#C0392B'],
-                    [1, -26, 5, 5, '#F6DCC6'], [4, -24, 1, 1, '#3E7FD0'],
-                    [-4, -21, 9, 13, '#F5F5F8'], [-4, -21, 9, 2, '#3366B0'], [-1, -18, 1, 1, '#D4A843'], [-1, -15, 1, 1, '#D4A843'],
-                    [-5, -8, 11, 2, '#3366B0'],
-                    [-8, -14, 2, 10, '#CFA94E'], [-9, -10, 4, 1, '#8C6A22']
-                ]
-            }
-        };
-
-        function buildCharSprite(def) {
-            const g = document.createElementNS(SVG_NS, 'g');
-            const rect = (parent, r, extra) => {
-                const e = document.createElementNS(SVG_NS, 'rect');
-                e.setAttribute('x', r[0]); e.setAttribute('y', r[1]);
-                e.setAttribute('width', r[2]); e.setAttribute('height', r[3]);
-                e.setAttribute('fill', r[4]);
-                if (extra) Object.entries(extra).forEach(([k, v]) => e.setAttribute(k, v));
-                parent.appendChild(e);
-                return e;
-            };
-            // click hitbox
-            rect(g, [-10, -38, 22, 40, 'transparent']);
-            rect(g, [-6, -1, 13, 2, '#1A100A'], { opacity: 0.42 });
-            const aura = document.createElementNS(SVG_NS, 'circle');
-            aura.setAttribute('cx', 0); aura.setAttribute('cy', -16); aura.setAttribute('r', 17);
-            aura.setAttribute('fill', def.aura); aura.setAttribute('class', 'potion-glow');
-            g.appendChild(aura);
-
-            const body = document.createElementNS(SVG_NS, 'g');
-            body.setAttribute('class', 'wizard-body-bob');
-            const bodyParts = def.short ? def.parts.map(p => [p[0], p[1] + 6, p[2], p[3], p[4]]) : def.parts;
-            bodyParts.forEach(p => rect(body, p));
-            g.appendChild(body);
-
-            const legTop = def.short ? -4 : -8;
-            const h = -legTop;
-            const legsA = document.createElementNS(SVG_NS, 'g');
-            const legsB = document.createElementNS(SVG_NS, 'g');
-            [[-3, 2], [1, 2]].forEach(([x, w]) => { rect(legsA, [x - 1, legTop, w, h - 2, def.legs]); rect(legsA, [x - 1, -2, w + 1, 2, def.shoe]); });
-            [[-2, 2], [0, 2]].forEach(([x, w]) => { rect(legsB, [x, legTop, w, h - 2, def.legs]); rect(legsB, [x, -2, w + 1, 2, def.shoe]); });
-            legsA.setAttribute('class', 'wiz-legs-a');
-            legsB.setAttribute('class', 'wiz-legs-b');
-            g.appendChild(legsA); g.appendChild(legsB);
-            return g;
-        }
-
-        function initRezeroWalkers() {
-            const catGroup = byId_('academyCatGroup');
-            if (!catGroup || !catGroup.parentNode) return;
-            const deskLayer = catGroup.parentNode;
-            const walker = document.createElementNS(SVG_NS, 'g');
-            walker.setAttribute('opacity', '0');
-            walker.setAttribute('class', 'scene-interactive wizard-step-a');
-            walker.setAttribute('transform', 'translate(-40, 62)');
-            deskLayer.appendChild(walker);
-
-            let current = null;
-            let busy = false;
-            let curX = 0, dir = 1, pausedUntil = 0;
-
-            walker.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (!current) return;
-                pausedUntil = performance.now() + 2600;
-                spawnSceneFx(curX, 22, '✦', current.aura);
-                showToast(`${current.name}: ${current.quote}`);
-                playTone(660, 0.1, 'triangle', 0.045);
-            });
-
-            function walk(key) {
-                if (busy) return;
-                busy = true;
-                current = REZERO_CAST[key];
-                walker.replaceChildren(buildCharSprite(current));
-                dir = Math.random() < 0.5 ? 1 : -1;
-                curX = dir > 0 ? -30 : 390;
-                walker.setAttribute('opacity', '1');
-                let last = performance.now(), stepT = 0, a = false;
-                (function frame(t) {
-                    const dt = Math.min(0.1, (t - last) / 1000);
-                    last = t;
-                    const paused = t < pausedUntil;
-                    walker.classList.toggle('wizard-walking', !paused);
-                    if (!paused) {
-                        curX += dir * 20 * dt;
-                        stepT += dt;
-                        if (stepT > 0.24) {
-                            stepT = 0; a = !a;
-                            walker.classList.toggle('wizard-step-a', a);
-                            walker.classList.toggle('wizard-step-b', !a);
-                        }
-                    }
-                    walker.setAttribute('transform', `translate(${curX.toFixed(1)}, 62) scale(${dir}, 1)`);
-                    if ((dir > 0 && curX > 395) || (dir < 0 && curX < -35)) {
-                        walker.setAttribute('opacity', '0');
-                        busy = false;
-                        return;
-                    }
-                    requestAnimationFrame(frame);
-                })(last);
-            }
-
-            const keys = Object.keys(REZERO_CAST);
-            function scheduleNext() {
-                setTimeout(() => {
-                    const pick = Math.random() < 0.3 ? 'subaru' : keys[Math.floor(Math.random() * keys.length)];
-                    walk(pick);
-                    scheduleNext();
-                }, 22000 + Math.random() * 23000);
-            }
-            setTimeout(() => walk('subaru'), 4000);
-            scheduleNext();
-        }
-
         function bootstrap() {
-            // Each init is isolated so one failure can never block the whole UI.
-            [initUI, initSky, initWindowEvents, initDeskObjects, initAcademyCatWalker, initRezeroWalkers].forEach(fn => {
+            [initUI, initSky, initWindowEvents, initDeskObjects, initAcademyCatWalker].forEach(fn => {
                 try { fn(); } catch (err) { console.error(`Init failed: ${fn.name}`, err); }
             });
             try { refreshStartScreen(); } catch (err) { console.error(err); }
             setView('landing');
             setMpMode('random');
 
-            // Invite link: ?room=CODE
             try {
                 const room = new URLSearchParams(location.search).get('room');
                 if (room) {
