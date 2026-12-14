@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TETHER — Daily Wikipedia Connection Game</title>
-    <meta name="description" content="Connect two Wikipedia entries through internal cross-references in the fewest hops. Play the daily challenge, endless random runs, custom pairs, or live multiplayer reading-room races.">
-    <meta property="og:title" content="TETHER — Daily Wikipedia Connection Game">
-    <meta property="og:description" content="Bridge two distant Wikipedia entries link by link inside an enchanted archival library.">
+    <title>TETHER — The Grand Arcane Archive</title>
+    <meta name="description" content="Bind two distant Wikipedia tomes through arcane cross-references in the fewest leaps. Play the Daily Trial, endless Arcane Drift, Custom Spells, or live Duel Hall races.">
+    <meta property="og:title" content="TETHER — The Grand Arcane Archive">
+    <meta property="og:description" content="Bind two distant Wikipedia tomes link by link inside an enchanted academy library.">
     <meta property="og:type" content="website">
     <meta name="theme-color" content="#235347">
 
@@ -43,6 +43,7 @@
             theme: {
                 extend: {
                     fontFamily: {
+                        display: ['Cinzel', '"Instrument Serif"', 'Georgia', 'serif'],
                         serif: ['"Instrument Serif"', 'Georgia', 'serif'],
                         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
                         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
@@ -52,10 +53,10 @@
         };
     </script>
 
-    <!-- Google Fonts: Instrument Serif, Inter & JetBrains Mono -->
+    <!-- Google Fonts: Cinzel, Instrument Serif, Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- PeerJS for Real-Time Multiplayer Lobbies -->
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -93,21 +94,68 @@
         .pixel-art {
             image-rendering: pixelated;
             image-rendering: crisp-edges;
-        }
-        .pixel-art rect, .pixel-art polygon, .pixel-art line {
             shape-rendering: crispEdges;
         }
 
-        /* Archival Card Depth */
+        /* Archival Card Depth & Gilded Grimoire Bevel */
         .catalog-card {
             box-shadow:
-                0 10px 30px -14px rgba(35, 24, 15, 0.22),
-                0 1px 0 rgba(255, 255, 255, 0.6) inset;
+                0 12px 32px -14px rgba(35, 24, 15, 0.28),
+                0 0 0 1px rgba(180, 132, 62, 0.22) inset,
+                0 1px 0 rgba(255, 248, 232, 0.7) inset;
         }
         .dark .catalog-card {
             box-shadow:
-                0 14px 36px -14px rgba(0, 0, 0, 0.65),
-                0 1px 0 rgba(255, 232, 195, 0.06) inset;
+                0 16px 38px -14px rgba(0, 0, 0, 0.72),
+                0 0 0 1px rgba(212, 164, 89, 0.16) inset,
+                0 1px 0 rgba(255, 232, 195, 0.08) inset;
+        }
+
+        /* Ornate Brass Corner Filigree for Main Grimoire Panels */
+        .grimoire-frame {
+            position: relative;
+        }
+        .grimoire-frame::before,
+        .grimoire-frame::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            pointer-events: none;
+            opacity: 0.65;
+            z-index: 2;
+        }
+        .grimoire-frame::before {
+            top: 8px;
+            left: 8px;
+            border-top: 1.5px solid #B4843E;
+            border-left: 1.5px solid #B4843E;
+            border-top-left-radius: 5px;
+        }
+        .grimoire-frame::after {
+            bottom: 8px;
+            right: 8px;
+            border-bottom: 1.5px solid #B4843E;
+            border-right: 1.5px solid #B4843E;
+            border-bottom-right-radius: 5px;
+        }
+
+        /* Wax Seal Accent & Prismatic 1-in-a-Krillion Pill */
+        .wax-seal {
+            background: radial-gradient(circle at 35% 30%, #B84538 0%, #8F342A 65%, #6B231B 100%);
+            box-shadow: 0 2px 6px rgba(107, 35, 27, 0.45), 0 1px 0 rgba(255, 215, 170, 0.35) inset;
+        }
+        @keyframes krillionShimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .krillion-pill {
+            background: linear-gradient(120deg, #B4843E, #E6C16E, #63D2B4, #9E74D4, #E6C16E, #B4843E);
+            background-size: 260% 260%;
+            animation: krillionShimmer 4s ease infinite;
+            color: #1A130D;
+            box-shadow: 0 0 14px rgba(230, 193, 110, 0.45);
         }
 
         /* Snappy Tactile Buttons & View Entrances */
@@ -116,6 +164,7 @@
         }
         .tactile-btn:hover:not(:disabled) {
             transform: translateY(-1.5px);
+            box-shadow: 0 8px 20px -10px rgba(180, 132, 62, 0.45);
         }
         .tactile-btn:active:not(:disabled) {
             transform: translateY(0px) scale(0.985);
@@ -1762,7 +1811,7 @@
         <div class="max-w-4xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2">
             <!-- Brand Button (Hidden on Minimal Landing Screen) -->
             <button id="navHomeBrand" type="button" class="invisible pointer-events-auto flex items-center gap-2.5 group focus:outline-none">
-                <span class="w-8 h-8 rounded-xl bg-[#235347] dark:bg-[#1E443B] border border-[#B4843E]/50 flex items-center justify-center shadow-sm">
+                <span class="w-8 h-8 rounded-xl bg-[#235347] dark:bg-[#1E443B] border border-[#B4843E]/70 flex items-center justify-center shadow-sm">
                     <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
                         <line x1="7" y1="16" x2="25" y2="16" stroke="#D4A459" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
                         <circle cx="7" cy="16" r="2.2" fill="#FBF8F1" class="logo-signal"/>
@@ -1771,21 +1820,21 @@
                         <circle cx="25" cy="16" r="3.4" stroke="#F5D37B" stroke-width="1.3" class="logo-ripple"/>
                     </svg>
                 </span>
-                <span class="font-serif text-xl font-semibold tracking-tight text-[#231B14] dark:text-[#F4EDE0] group-hover:text-[#235347] dark:group-hover:text-[#8CD4BE] transition-colors">
+                <span class="font-display text-lg font-bold tracking-[0.12em] text-[#231B14] dark:text-[#F4EDE0] group-hover:text-[#235347] dark:group-hover:text-[#8CD4BE] transition-colors">
                     TETHER
                 </span>
             </button>
 
             <!-- Mode Navigation Pills (Hidden on Minimal Landing Screen) -->
-            <nav id="topNavPills" class="hidden pointer-events-auto items-center bg-[#EFE7D8]/95 dark:bg-[#261E18]/95 p-1 rounded-xl border border-[#DDD2C0] dark:border-[#3A2F25]" aria-label="Game Modes">
-                <button id="navBtnDaily" type="button" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all text-[#594B3D] dark:text-[#B8A994]">Daily</button>
-                <button id="navBtnRandom" type="button" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all text-[#594B3D] dark:text-[#B8A994]">Random</button>
-                <button id="navBtnMultiplayer" type="button" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all text-[#594B3D] dark:text-[#B8A994]">Multiplayer</button>
+            <nav id="topNavPills" class="hidden pointer-events-auto items-center bg-[#EFE7D8]/95 dark:bg-[#261E18]/95 p-1 rounded-xl border border-[#C9B798] dark:border-[#463729]" aria-label="Archive Realms">
+                <button id="navBtnDaily" type="button" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all text-[#594B3D] dark:text-[#B8A994]">Daily Trial</button>
+                <button id="navBtnRandom" type="button" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all text-[#594B3D] dark:text-[#B8A994]">Arcane Drift</button>
+                <button id="navBtnMultiplayer" type="button" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all text-[#594B3D] dark:text-[#B8A994]">Duel Hall</button>
             </nav>
 
             <!-- Right Controls: Theme, Sound, Help -->
             <div class="flex items-center gap-1.5 pointer-events-auto">
-                <button id="themeToggleBtn" type="button" title="Toggle Study Theme" class="p-2 rounded-xl bg-[#FBF8F1]/90 dark:bg-[#1E1712]/90 hover:bg-[#EFE7D8] dark:hover:bg-[#2C231C] border border-[#DDD2C0] dark:border-[#3A2F25] text-[#4A3D31] dark:text-[#E2D5C3] transition-colors backdrop-blur-md">
+                <button id="themeToggleBtn" type="button" title="Toggle Daylight & Candlelight" class="p-2 rounded-xl bg-[#FBF8F1]/90 dark:bg-[#1E1712]/90 hover:bg-[#EFE7D8] dark:hover:bg-[#2C231C] border border-[#C9B798] dark:border-[#463729] text-[#4A3D31] dark:text-[#E2D5C3] transition-colors backdrop-blur-md">
                     <svg id="themeSunIcon" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
                     </svg>
@@ -1793,7 +1842,7 @@
                         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                     </svg>
                 </button>
-                <button id="soundToggleBtn" type="button" title="Toggle Sound" class="p-2 rounded-xl bg-[#FBF8F1]/90 dark:bg-[#1E1712]/90 hover:bg-[#EFE7D8] dark:hover:bg-[#2C231C] border border-[#DDD2C0] dark:border-[#3A2F25] text-[#4A3D31] dark:text-[#E2D5C3] transition-colors backdrop-blur-md">
+                <button id="soundToggleBtn" type="button" title="Toggle Arcane Chimes" class="p-2 rounded-xl bg-[#FBF8F1]/90 dark:bg-[#1E1712]/90 hover:bg-[#EFE7D8] dark:hover:bg-[#2C231C] border border-[#C9B798] dark:border-[#463729] text-[#4A3D31] dark:text-[#E2D5C3] transition-colors backdrop-blur-md">
                     <svg id="soundOnIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
                     </svg>
@@ -1801,7 +1850,7 @@
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
                     </svg>
                 </button>
-                <button id="helpBtn" type="button" title="How to Play" class="p-2 rounded-xl bg-[#FBF8F1]/90 dark:bg-[#1E1712]/90 hover:bg-[#EFE7D8] dark:hover:bg-[#2C231C] border border-[#DDD2C0] dark:border-[#3A2F25] text-[#4A3D31] dark:text-[#E2D5C3] transition-colors backdrop-blur-md">
+                <button id="helpBtn" type="button" title="Tome of Rules" class="p-2 rounded-xl bg-[#FBF8F1]/90 dark:bg-[#1E1712]/90 hover:bg-[#EFE7D8] dark:hover:bg-[#2C231C] border border-[#C9B798] dark:border-[#463729] text-[#4A3D31] dark:text-[#E2D5C3] transition-colors backdrop-blur-md">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
                     </svg>
@@ -1819,9 +1868,9 @@
              VIEW 0: MINIMAL INITIAL LANDING SCREEN
              ===================================================== -->
         <section id="landingScreenView" class="view-enter flex-1 flex flex-col items-center justify-center py-10 sm:py-16">
-            <div class="pointer-events-auto rounded-3xl bg-[#FBF8F1]/90 dark:bg-[#19130F]/90 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] px-10 py-9 sm:px-14 sm:py-11 catalog-card flex flex-col items-center text-center gap-6">
+            <div class="pointer-events-auto grimoire-frame rounded-3xl bg-[#FBF8F1]/90 dark:bg-[#19130F]/90 backdrop-blur-md border border-[#C9B798] dark:border-[#463729] px-10 py-9 sm:px-14 sm:py-11 catalog-card flex flex-col items-center text-center gap-5">
                 <!-- Idle-Animated TETHER Emblem -->
-                <div class="w-14 h-14 rounded-2xl bg-[#235347] dark:bg-[#1B3E35] border border-[#B4843E]/60 flex items-center justify-center shadow-md">
+                <div class="w-14 h-14 rounded-2xl bg-[#235347] dark:bg-[#1B3E35] border-2 border-[#C89B4F]/80 flex items-center justify-center shadow-md">
                     <svg class="w-9 h-9" viewBox="0 0 32 32" fill="none" aria-hidden="true">
                         <line x1="6" y1="16" x2="26" y2="16" stroke="#D4A459" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
                         <circle cx="6" cy="16" r="2.2" fill="#FBF8F1" class="logo-signal"/>
@@ -1831,14 +1880,15 @@
                     </svg>
                 </div>
 
-                <div>
-                    <h1 class="font-serif text-5xl sm:text-6xl font-semibold tracking-tight text-[#231B14] dark:text-[#F4EDE0] leading-none">
+                <div class="space-y-1.5">
+                    <div class="text-[10px] font-mono uppercase tracking-[0.28em] text-[#9E6A2C] dark:text-[#D4A459] font-semibold">✦ Grand Arcane Archive ✦</div>
+                    <h1 class="font-display text-4xl sm:text-5xl font-bold tracking-[0.14em] text-[#231B14] dark:text-[#F4EDE0] leading-none">
                         TETHER
                     </h1>
                 </div>
 
-                <button id="landingPlayBtn" type="button" class="tactile-btn px-9 py-3 rounded-2xl bg-[#235347] hover:bg-[#1B4238] dark:bg-[#2A6657] dark:hover:bg-[#327866] text-[#FBF8F1] font-semibold text-sm sm:text-base tracking-wide shadow-md flex items-center gap-2">
-                    <span>Play</span>
+                <button id="landingPlayBtn" type="button" class="tactile-btn px-9 py-3 rounded-2xl bg-[#235347] hover:bg-[#1B4238] dark:bg-[#2A6657] dark:hover:bg-[#327866] border border-[#C89B4F]/60 text-[#FBF8F1] font-display font-semibold text-sm sm:text-base tracking-widest uppercase shadow-md flex items-center gap-2">
+                    <span>Enter Archive</span>
                     <span aria-hidden="true">→</span>
                 </button>
             </div>
@@ -1850,42 +1900,42 @@
         <section id="startScreenView" class="hidden view-enter w-full max-w-2xl mx-auto space-y-5">
 
             <!-- Daily Challenge Feature Card -->
-            <div class="pointer-events-auto rounded-3xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] p-5 sm:p-7 catalog-card space-y-5">
+            <div class="pointer-events-auto grimoire-frame rounded-3xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#C9B798] dark:border-[#463729] p-5 sm:p-7 catalog-card space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
-                        <span id="hubDailyVolBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-[#235347]/10 dark:bg-[#79CBB3]/15 text-[#235347] dark:text-[#8CD4BE] border border-[#235347]/20 dark:border-[#79CBB3]/25">
-                            VOL. #1
+                        <span id="hubDailyVolBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-[#235347]/12 dark:bg-[#79CBB3]/15 text-[#235347] dark:text-[#8CD4BE] border border-[#235347]/25 dark:border-[#79CBB3]/30">
+                            SCROLL #1
                         </span>
                         <span id="hubDailyDate" class="text-xs font-mono text-[#736353] dark:text-[#A89882]">Today</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span id="hubStreakBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#B4843E]/15 text-[#8A6124] dark:text-[#E5BD73] border border-[#B4843E]/30">
-                            Streak: 0
+                        <span id="hubStreakBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#B4843E]/15 text-[#8A6124] dark:text-[#E5BD73] border border-[#B4843E]/35">
+                            ✦ Flame: 0
                         </span>
-                        <span id="hubCompletedBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#235347] text-[#FBF8F1]">
-                            ✓ Solved
+                        <span id="hubCompletedBadge" class="hidden wax-seal px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold text-[#FBF8F1]">
+                            ✦ Sealed
                         </span>
                     </div>
                 </div>
 
-                <!-- Daily Start -> Target Preview -->
+                <!-- Daily Start -> Target Preview (Thumbnails Preserved Exactly) -->
                 <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-stretch gap-2.5">
                     <div id="hubDailyStartCard" class="relative overflow-hidden rounded-2xl bg-[#F4EFE6]/95 dark:bg-[#241C16]/95 border border-[#E2D8C5] dark:border-[#362C23] min-h-[136px] sm:min-h-[152px] flex flex-col justify-end p-3.5 sm:p-4">
                         <img id="hubDailyStartThumb" src="" alt="" referrerpolicy="no-referrer" class="hidden absolute inset-0 w-full h-full object-cover object-center">
                         <div id="hubDailyStartScrim" class="hidden absolute inset-0 bg-gradient-to-t from-[#122923]/95 via-[#17332B]/40 to-[#122923]/15 pointer-events-none"></div>
                         <div class="relative z-10 min-w-0">
-                            <div id="hubDailyStartLabel" class="text-[10px] font-mono uppercase tracking-widest text-[#235347] dark:text-[#79CBB3] font-bold">From Entry</div>
+                            <div id="hubDailyStartLabel" class="text-[10px] font-mono uppercase tracking-widest text-[#235347] dark:text-[#79CBB3] font-bold">Origin Tome</div>
                             <div id="hubDailyStart" class="font-serif text-2xl sm:text-3xl font-semibold text-[#231B14] dark:text-[#F4EDE0] leading-tight truncate mt-0.5">Loading...</div>
                         </div>
                     </div>
 
-                    <div class="hidden sm:flex items-center justify-center text-[#B4843E] font-mono text-sm shrink-0 px-1" aria-hidden="true">──►</div>
+                    <div class="hidden sm:flex items-center justify-center text-[#B4843E] font-mono text-sm shrink-0 px-1" aria-hidden="true">✦──►</div>
 
                     <div id="hubDailyTargetCard" class="relative overflow-hidden rounded-2xl bg-[#F4EFE6]/95 dark:bg-[#241C16]/95 border border-[#E2D8C5] dark:border-[#362C23] min-h-[136px] sm:min-h-[152px] flex flex-col justify-end p-3.5 sm:p-4 sm:text-right">
                         <img id="hubDailyTargetThumb" src="" alt="" referrerpolicy="no-referrer" class="hidden absolute inset-0 w-full h-full object-cover object-center">
                         <div id="hubDailyTargetScrim" class="hidden absolute inset-0 bg-gradient-to-t from-[#2C1210]/95 via-[#3B1815]/40 to-[#2C1210]/15 pointer-events-none"></div>
                         <div class="relative z-10 min-w-0">
-                            <div id="hubDailyTargetLabel" class="text-[10px] font-mono uppercase tracking-widest text-[#8F342A] dark:text-[#E08A7E] font-bold">To Target</div>
+                            <div id="hubDailyTargetLabel" class="text-[10px] font-mono uppercase tracking-widest text-[#8F342A] dark:text-[#E08A7E] font-bold">Fated Tome</div>
                             <div id="hubDailyTarget" class="font-serif text-2xl sm:text-3xl font-semibold text-[#231B14] dark:text-[#F4EDE0] leading-tight truncate mt-0.5">Loading...</div>
                         </div>
                     </div>
@@ -1893,151 +1943,151 @@
 
                 <!-- Daily Action Buttons -->
                 <div class="flex flex-col sm:flex-row gap-2.5">
-                    <button id="hubPlayDailyBtn" type="button" class="tactile-btn flex-1 py-3 px-5 rounded-2xl bg-[#235347] hover:bg-[#1B4238] dark:bg-[#2A6657] dark:hover:bg-[#327866] text-[#FBF8F1] font-semibold text-sm shadow-sm flex items-center justify-center gap-2">
-                        <span id="hubPlayDailyLabel">Play Daily Tether</span>
+                    <button id="hubPlayDailyBtn" type="button" class="tactile-btn flex-1 py-3 px-5 rounded-2xl bg-[#235347] hover:bg-[#1B4238] dark:bg-[#2A6657] dark:hover:bg-[#327866] border border-[#C89B4F]/50 text-[#FBF8F1] font-semibold text-sm shadow-sm flex items-center justify-center gap-2">
+                        <span id="hubPlayDailyLabel">Unseal Daily Trial</span>
                         <span aria-hidden="true">→</span>
                     </button>
-                    <button id="hubViewDailyStatsBtn" type="button" class="hidden tactile-btn py-3 px-4 rounded-2xl bg-[#EFE7D8] hover:bg-[#E5DAC6] dark:bg-[#2A211A] dark:hover:bg-[#352A21] border border-[#DDD2C0] dark:border-[#3A2F25] text-[#3A2F25] dark:text-[#E5D8C5] font-semibold text-xs font-mono">
-                        Daily Standing
+                    <button id="hubViewDailyStatsBtn" type="button" class="hidden tactile-btn py-3 px-4 rounded-2xl bg-[#EFE7D8] hover:bg-[#E5DAC6] dark:bg-[#2A211A] dark:hover:bg-[#352A21] border border-[#C9B798] dark:border-[#463729] text-[#3A2F25] dark:text-[#E5D8C5] font-semibold text-xs font-mono">
+                        Oracle Standing
                     </button>
                 </div>
             </div>
 
             <!-- Mode Launchers Row -->
             <div class="pointer-events-auto grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <button id="hubRandomBtn" type="button" class="tactile-btn text-left rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] hover:border-[#235347] dark:hover:border-[#63B59B] p-4 catalog-card">
-                    <div class="text-[10px] font-mono uppercase tracking-widest text-[#235347] dark:text-[#79CBB3] font-bold">Endless</div>
-                    <div class="font-serif text-lg font-bold text-[#231B14] dark:text-[#F4EDE0] mt-0.5">Random Run</div>
-                    <div class="text-xs text-[#6E5E4E] dark:text-[#A89882] mt-1">10,000+ fresh pairs</div>
+                <button id="hubRandomBtn" type="button" class="tactile-btn text-left rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#C9B798] dark:border-[#463729] hover:border-[#235347] dark:hover:border-[#63B59B] p-4 catalog-card">
+                    <div class="text-[10px] font-mono uppercase tracking-widest text-[#235347] dark:text-[#79CBB3] font-bold">✦ Endless Lore</div>
+                    <div class="font-display text-base font-bold text-[#231B14] dark:text-[#F4EDE0] mt-1">Arcane Drift</div>
+                    <div class="text-xs text-[#6E5E4E] dark:text-[#A89882] mt-1">10,000+ enchanted pairings</div>
                 </button>
 
-                <button id="hubCustomToggleBtn" type="button" class="tactile-btn text-left rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] hover:border-[#B4843E] p-4 catalog-card">
-                    <div class="text-[10px] font-mono uppercase tracking-widest text-[#9E6A2C] dark:text-[#DFB36B] font-bold">Sandbox</div>
-                    <div class="font-serif text-lg font-bold text-[#231B14] dark:text-[#F4EDE0] mt-0.5">Custom Pair</div>
-                    <div class="text-xs text-[#6E5E4E] dark:text-[#A89882] mt-1">Any two Wikipedia entries</div>
+                <button id="hubCustomToggleBtn" type="button" class="tactile-btn text-left rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#C9B798] dark:border-[#463729] hover:border-[#B4843E] p-4 catalog-card">
+                    <div class="text-[10px] font-mono uppercase tracking-widest text-[#9E6A2C] dark:text-[#DFB36B] font-bold">✦ Conjure</div>
+                    <div class="font-display text-base font-bold text-[#231B14] dark:text-[#F4EDE0] mt-1">Custom Spell</div>
+                    <div class="text-xs text-[#6E5E4E] dark:text-[#A89882] mt-1">Bind any two archival tomes</div>
                 </button>
 
-                <button id="hubMpBtn" type="button" class="tactile-btn text-left rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] hover:border-[#8F342A] dark:hover:border-[#D97568] p-4 catalog-card">
-                    <div class="text-[10px] font-mono uppercase tracking-widest text-[#8F342A] dark:text-[#E08A7E] font-bold">Live Race</div>
-                    <div class="font-serif text-lg font-bold text-[#231B14] dark:text-[#F4EDE0] mt-0.5">Multiplayer</div>
-                    <div class="text-xs text-[#6E5E4E] dark:text-[#A89882] mt-1">Join code reading room</div>
+                <button id="hubMpBtn" type="button" class="tactile-btn text-left rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#C9B798] dark:border-[#463729] hover:border-[#8F342A] dark:hover:border-[#D97568] p-4 catalog-card">
+                    <div class="text-[10px] font-mono uppercase tracking-widest text-[#8F342A] dark:text-[#E08A7E] font-bold">✦ Live Duel</div>
+                    <div class="font-display text-base font-bold text-[#231B14] dark:text-[#F4EDE0] mt-1">Duel Hall</div>
+                    <div class="text-xs text-[#6E5E4E] dark:text-[#A89882] mt-1">Race rivals by sigil code</div>
                 </button>
             </div>
 
-            <!-- Collapsible Custom Pair Drawer -->
-            <div id="hubCustomDrawer" class="hidden pointer-events-auto view-enter rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] p-5 catalog-card space-y-4">
+            <!-- Collapsible Custom Spell Drawer -->
+            <div id="hubCustomDrawer" class="hidden pointer-events-auto view-enter grimoire-frame rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#C9B798] dark:border-[#463729] p-5 catalog-card space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div class="relative">
-                        <label for="customStartInput" class="block text-[10px] font-mono uppercase tracking-widest text-[#736353] dark:text-[#A89882] mb-1.5">Start Entry</label>
+                        <label for="customStartInput" class="block text-[10px] font-mono uppercase tracking-widest text-[#736353] dark:text-[#A89882] mb-1.5">Origin Tome</label>
                         <input id="customStartInput" type="text" autocomplete="off" placeholder="e.g. Pleiades" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F4EFE6] dark:bg-[#261E18] border border-[#D8CCB8] dark:border-[#3D3127] focus:border-[#235347] dark:focus:border-[#79CBB3] focus:outline-none text-sm text-[#231B14] dark:text-[#F4EDE0]">
                         <div id="customStartDropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-30 rounded-xl bg-[#FBF8F1] dark:bg-[#221A14] border border-[#D8CCB8] dark:border-[#3D3127] shadow-lg overflow-hidden max-h-44 overflow-y-auto"></div>
                     </div>
                     <div class="relative">
-                        <label for="customTargetInput" class="block text-[10px] font-mono uppercase tracking-widest text-[#736353] dark:text-[#A89882] mb-1.5">Target Entry</label>
+                        <label for="customTargetInput" class="block text-[10px] font-mono uppercase tracking-widest text-[#736353] dark:text-[#A89882] mb-1.5">Fated Tome</label>
                         <input id="customTargetInput" type="text" autocomplete="off" placeholder="e.g. Blue whale" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F4EFE6] dark:bg-[#261E18] border border-[#D8CCB8] dark:border-[#3D3127] focus:border-[#8F342A] dark:focus:border-[#E08A7E] focus:outline-none text-sm text-[#231B14] dark:text-[#F4EDE0]">
                         <div id="customTargetDropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-30 rounded-xl bg-[#FBF8F1] dark:bg-[#221A14] border border-[#D8CCB8] dark:border-[#3D3127] shadow-lg overflow-hidden max-h-44 overflow-y-auto"></div>
                     </div>
                 </div>
-                <button id="launchCustomBtn" type="button" class="tactile-btn w-full py-2.5 rounded-xl bg-[#235347] hover:bg-[#1B4238] text-[#FBF8F1] font-semibold text-sm">
-                    Begin Custom Run →
+                <button id="launchCustomBtn" type="button" class="tactile-btn w-full py-2.5 rounded-xl bg-[#235347] hover:bg-[#1B4238] border border-[#C89B4F]/50 text-[#FBF8F1] font-semibold text-sm">
+                    Cast Custom Tether →
                 </button>
             </div>
         </section>
 
         <!-- =====================================================
-             VIEW 2: MULTIPLAYER READING ROOM LOBBY
+             VIEW 2: MULTIPLAYER ARCANE DUEL HALL LOBBY
              ===================================================== -->
         <section id="multiplayerView" class="hidden view-enter w-full max-w-2xl mx-auto space-y-4">
-            <div class="pointer-events-auto rounded-3xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] p-5 sm:p-7 catalog-card space-y-5">
+            <div class="pointer-events-auto grimoire-frame rounded-3xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#C9B798] dark:border-[#463729] p-5 sm:p-7 catalog-card space-y-5">
                 <div class="flex items-center justify-between gap-2">
                     <div>
-                        <span class="text-[10px] font-mono uppercase tracking-widest text-[#8F342A] dark:text-[#E08A7E] font-bold">Live Reading Room</span>
-                        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-[#231B14] dark:text-[#F4EDE0]">Multiplayer Race</h2>
+                        <span class="text-[10px] font-mono uppercase tracking-widest text-[#8F342A] dark:text-[#E08A7E] font-bold">✦ Arcane Duel Hall</span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#231B14] dark:text-[#F4EDE0]">Scholar's Duel</h2>
                     </div>
-                    <button id="mpBackToHubBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#EFE7D8] dark:bg-[#29201A] text-xs font-semibold text-[#4A3D31] dark:text-[#D9CCB8] hover:bg-[#E5DAC6] dark:hover:bg-[#352A21]">
-                        ← Hub
+                    <button id="mpBackToHubBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#EFE7D8] dark:bg-[#29201A] border border-[#D8CCB8] dark:border-[#3D3127] text-xs font-semibold text-[#4A3D31] dark:text-[#D9CCB8] hover:bg-[#E5DAC6] dark:hover:bg-[#352A21]">
+                        ← Courtyard
                     </button>
                 </div>
 
-                <!-- Step A: Create or Join Room -->
+                <!-- Step A: Open or Enter Sanctum -->
                 <div id="mpSetupPanel" class="space-y-4">
                     <div>
-                        <label for="mpPlayerNameInput" class="block text-[10px] font-mono uppercase tracking-widest text-[#736353] dark:text-[#A89882] mb-1.5">Reader Name</label>
-                        <input id="mpPlayerNameInput" type="text" maxlength="18" placeholder="Scholar" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F4EFE6] dark:bg-[#261E18] border border-[#D8CCB8] dark:border-[#3D3127] focus:border-[#235347] focus:outline-none text-sm text-[#231B14] dark:text-[#F4EDE0]">
+                        <label for="mpPlayerNameInput" class="block text-[10px] font-mono uppercase tracking-widest text-[#736353] dark:text-[#A89882] mb-1.5">Mage Name</label>
+                        <input id="mpPlayerNameInput" type="text" maxlength="18" placeholder="Apprentice" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F4EFE6] dark:bg-[#261E18] border border-[#D8CCB8] dark:border-[#3D3127] focus:border-[#235347] focus:outline-none text-sm text-[#231B14] dark:text-[#F4EDE0]">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                         <div class="rounded-2xl bg-[#F4EFE6]/95 dark:bg-[#241C16]/95 border border-[#E2D8C5] dark:border-[#362C23] p-4 flex flex-col justify-between gap-3">
                             <div>
-                                <div class="font-serif text-lg font-semibold text-[#231B14] dark:text-[#F4EDE0]">Host a Room</div>
-                                <p class="text-xs text-[#6E5E4E] dark:text-[#A89882] mt-0.5">Generate a 6-letter join code for friends.</p>
+                                <div class="font-display text-base font-bold text-[#231B14] dark:text-[#F4EDE0]">Open a Sanctum</div>
+                                <p class="text-xs text-[#6E5E4E] dark:text-[#A89882] mt-1">Summon a 6-rune sigil for fellow mages.</p>
                             </div>
-                            <button id="mpCreateRoomBtn" type="button" class="tactile-btn w-full py-2.5 rounded-xl bg-[#235347] hover:bg-[#1B4238] text-[#FBF8F1] font-semibold text-sm">
-                                Create Room
+                            <button id="mpCreateRoomBtn" type="button" class="tactile-btn w-full py-2.5 rounded-xl bg-[#235347] hover:bg-[#1B4238] border border-[#C89B4F]/40 text-[#FBF8F1] font-semibold text-sm">
+                                Open Sanctum
                             </button>
                         </div>
 
                         <div class="rounded-2xl bg-[#F4EFE6]/95 dark:bg-[#241C16]/95 border border-[#E2D8C5] dark:border-[#362C23] p-4 flex flex-col justify-between gap-3">
                             <div>
-                                <div class="font-serif text-lg font-semibold text-[#231B14] dark:text-[#F4EDE0]">Join a Room</div>
-                                <input id="mpJoinCodeInput" type="text" maxlength="6" placeholder="ABCDEF" class="mt-2 w-full px-3 py-2 rounded-xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#D8CCB8] dark:border-[#3D3127] font-mono uppercase tracking-widest text-center text-sm text-[#231B14] dark:text-[#F4EDE0] focus:border-[#8F342A] focus:outline-none">
+                                <div class="font-display text-base font-bold text-[#231B14] dark:text-[#F4EDE0]">Enter a Sanctum</div>
+                                <input id="mpJoinCodeInput" type="text" maxlength="6" placeholder="SIGIL6" class="mt-2 w-full px-3 py-2 rounded-xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#D8CCB8] dark:border-[#3D3127] font-mono uppercase tracking-widest text-center text-sm text-[#231B14] dark:text-[#F4EDE0] focus:border-[#8F342A] focus:outline-none">
                             </div>
-                            <button id="mpJoinRoomBtn" type="button" class="tactile-btn w-full py-2.5 rounded-xl bg-[#8F342A] hover:bg-[#742820] text-[#FBF8F1] font-semibold text-sm">
-                                Join Room
+                            <button id="mpJoinRoomBtn" type="button" class="tactile-btn w-full py-2.5 rounded-xl bg-[#8F342A] hover:bg-[#742820] border border-[#E08A7E]/30 text-[#FBF8F1] font-semibold text-sm">
+                                Enter Sanctum
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Step B: Active Lobby Room -->
+                <!-- Step B: Active Sanctum Lobby -->
                 <div id="mpRoomPanel" class="hidden space-y-4">
-                    <div class="rounded-2xl bg-[#235347] dark:bg-[#1B3E35] text-[#FBF8F1] p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="rounded-2xl bg-[#235347] dark:bg-[#1B3E35] border border-[#C89B4F]/50 text-[#FBF8F1] p-4 flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <div class="text-[10px] font-mono uppercase tracking-widest text-[#A7DFCE]">Room Code</div>
+                            <div class="text-[10px] font-mono uppercase tracking-widest text-[#A7DFCE]">Sanctum Sigil</div>
                             <div id="mpRoomCodeDisplay" class="font-mono text-2xl font-bold tracking-[0.22em]">------</div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button id="mpCopyCodeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-mono font-semibold transition-colors">Copy Code</button>
-                            <button id="mpCopyLinkBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-mono font-semibold transition-colors">Invite Link</button>
-                            <button id="mpLeaveRoomBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#8F342A] hover:bg-[#752920] text-xs font-semibold transition-colors">Leave</button>
+                            <button id="mpCopyCodeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-mono font-semibold transition-colors">Copy Sigil</button>
+                            <button id="mpCopyLinkBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-mono font-semibold transition-colors">Summon Link</button>
+                            <button id="mpLeaveRoomBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#8F342A] hover:bg-[#752920] text-xs font-semibold transition-colors">Depart</button>
                         </div>
                     </div>
 
-                    <!-- Host Puzzle Mode Selector -->
+                    <!-- Archmage Duel Mode Selector -->
                     <div id="mpHostControls" class="hidden rounded-2xl bg-[#F4EFE6]/95 dark:bg-[#241C16]/95 border border-[#E2D8C5] dark:border-[#362C23] p-4 space-y-3">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] font-mono uppercase tracking-wider font-bold text-[#594B3D] dark:text-[#B8A994]">Race Pair</span>
+                            <span class="text-[11px] font-mono uppercase tracking-wider font-bold text-[#594B3D] dark:text-[#B8A994]">Duel Binding</span>
                             <div class="flex items-center gap-1 bg-[#E8DFCE] dark:bg-[#1B1510] p-1 rounded-xl">
-                                <button type="button" data-mp-mode="random" class="mp-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#235347] text-[#FBF8F1]">Random</button>
-                                <button type="button" data-mp-mode="daily" class="mp-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-[#594B3D] dark:text-[#B8A994]">Daily</button>
+                                <button type="button" data-mp-mode="random" class="mp-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#235347] text-[#FBF8F1]">Arcane Drift</button>
+                                <button type="button" data-mp-mode="daily" class="mp-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-[#594B3D] dark:text-[#B8A994]">Daily Trial</button>
                                 <button type="button" data-mp-mode="custom" class="mp-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-[#594B3D] dark:text-[#B8A994]">Custom</button>
                             </div>
                         </div>
 
                         <div id="mpCustomPairInputs" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div class="relative">
-                                <input id="mpCustomStart" type="text" autocomplete="off" placeholder="Start Entry" class="w-full px-3 py-2 rounded-xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#D8CCB8] dark:border-[#3D3127] text-xs text-[#231B14] dark:text-[#F4EDE0]">
+                                <input id="mpCustomStart" type="text" autocomplete="off" placeholder="Origin Tome" class="w-full px-3 py-2 rounded-xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#D8CCB8] dark:border-[#3D3127] text-xs text-[#231B14] dark:text-[#F4EDE0]">
                                 <div id="mpCustomStartDropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-30 rounded-xl bg-[#FBF8F1] dark:bg-[#221A14] border border-[#D8CCB8] dark:border-[#3D3127] shadow-lg overflow-hidden max-h-36 overflow-y-auto"></div>
                             </div>
                             <div class="relative">
-                                <input id="mpCustomTarget" type="text" autocomplete="off" placeholder="Target Entry" class="w-full px-3 py-2 rounded-xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#D8CCB8] dark:border-[#3D3127] text-xs text-[#231B14] dark:text-[#F4EDE0]">
+                                <input id="mpCustomTarget" type="text" autocomplete="off" placeholder="Fated Tome" class="w-full px-3 py-2 rounded-xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#D8CCB8] dark:border-[#3D3127] text-xs text-[#231B14] dark:text-[#F4EDE0]">
                                 <div id="mpCustomTargetDropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-30 rounded-xl bg-[#FBF8F1] dark:bg-[#221A14] border border-[#D8CCB8] dark:border-[#3D3127] shadow-lg overflow-hidden max-h-36 overflow-y-auto"></div>
                             </div>
                         </div>
 
-                        <button id="mpStartRaceBtn" type="button" class="tactile-btn w-full py-2.5 rounded-xl bg-[#235347] hover:bg-[#1B4238] text-[#FBF8F1] font-semibold text-sm">
-                            Start Race →
+                        <button id="mpStartRaceBtn" type="button" class="tactile-btn w-full py-2.5 rounded-xl bg-[#235347] hover:bg-[#1B4238] border border-[#C89B4F]/45 text-[#FBF8F1] font-semibold text-sm">
+                            Begin Duel →
                         </button>
                     </div>
 
                     <div id="mpGuestWaiting" class="hidden text-center py-2 text-xs font-mono text-[#736353] dark:text-[#A89882]">
-                        Waiting for host to launch the race...
+                        Awaiting the Archmage to break the seal...
                     </div>
 
-                    <!-- Connected Readers List -->
+                    <!-- Connected Mages List -->
                     <div>
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-[10px] font-mono uppercase tracking-widest text-[#736353] dark:text-[#A89882]">Readers in Room</span>
+                            <span class="text-[10px] font-mono uppercase tracking-widest text-[#736353] dark:text-[#A89882]">Mages in Sanctum</span>
                             <span id="mpPlayerCount" class="text-xs font-mono font-bold text-[#235347] dark:text-[#79CBB3]">0</span>
                         </div>
                         <div id="mpPlayersList" class="space-y-1.5"></div>
@@ -2051,9 +2101,9 @@
              ===================================================== -->
         <section id="gameplayWorkspace" class="hidden view-enter space-y-4">
 
-            <!-- Route & Target Header Grid -->
+            <!-- Route & Target Header Grid (Thumbnails Preserved Exactly) -->
             <div class="pointer-events-auto grid grid-cols-1 md:grid-cols-12 gap-3.5">
-                <!-- Left: Forest-Green Start Entry & Live Metrics -->
+                <!-- Left: Forest-Green Origin Tome & Live Metrics -->
                 <div id="hudStartCard" class="md:col-span-5 relative overflow-hidden rounded-2xl bg-[#235347] dark:bg-[#1A3D34] text-[#FBF8F1] p-4 catalog-card min-h-[152px] flex flex-col justify-between gap-3">
                     <img id="hudStartThumb" src="" alt="" referrerpolicy="no-referrer" class="hidden absolute inset-0 w-full h-full object-cover object-center">
                     <div id="hudStartScrim" class="hidden absolute inset-0 bg-gradient-to-b from-[#102922]/80 via-[#15362D]/30 to-[#0E241E]/90 pointer-events-none"></div>
@@ -2061,17 +2111,17 @@
                     <div class="relative z-10 flex items-start justify-between gap-2.5">
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-2">
-                                <span id="hudModeBadge" class="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-md bg-black/30 backdrop-blur-sm border border-white/15 text-[#D8F3E8] font-bold">DAILY</span>
+                                <span id="hudModeBadge" class="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-md bg-black/30 backdrop-blur-sm border border-[#D4A459]/35 text-[#F5DFAC] font-bold">DAILY TRIAL</span>
                             </div>
                             <div id="hudStartTitle" class="font-serif text-xl sm:text-2xl font-semibold leading-tight truncate mt-1 drop-shadow-sm">Loading...</div>
                         </div>
-                        <div class="flex items-center gap-2.5 shrink-0 text-right px-2.5 py-1.5 rounded-xl bg-black/30 backdrop-blur-sm border border-white/10">
+                        <div class="flex items-center gap-2.5 shrink-0 text-right px-2.5 py-1.5 rounded-xl bg-black/30 backdrop-blur-sm border border-[#D4A459]/25">
                             <div>
-                                <div class="text-[9px] font-mono uppercase tracking-wider text-[#A7DFCE]">Hops</div>
+                                <div class="text-[9px] font-mono uppercase tracking-wider text-[#A7DFCE]">Leaps</div>
                                 <div id="hudHops" class="font-mono text-lg sm:text-xl font-bold leading-none mt-0.5">0</div>
                             </div>
                             <div>
-                                <div class="text-[9px] font-mono uppercase tracking-wider text-[#A7DFCE]">Time</div>
+                                <div class="text-[9px] font-mono uppercase tracking-wider text-[#A7DFCE]">Hourglass</div>
                                 <div id="hudTimer" class="font-mono text-lg sm:text-xl font-bold leading-none mt-0.5">00:00</div>
                             </div>
                         </div>
@@ -2079,19 +2129,19 @@
 
                     <div class="relative z-10 flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/15">
                         <button id="stepBackBtn" type="button" disabled class="px-2.5 py-1 rounded-lg bg-black/30 hover:bg-black/45 backdrop-blur-sm border border-white/15 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold transition-colors">
-                            ← Back
+                            ← Rewind
                         </button>
                         <button id="restartRunBtn" type="button" class="px-2.5 py-1 rounded-lg bg-black/25 hover:bg-black/40 backdrop-blur-sm border border-white/15 text-xs font-semibold transition-colors">
-                            Restart
+                            Reset
                         </button>
-                        <button id="newRandomBtn" type="button" class="hidden ml-auto px-2.5 py-1 rounded-lg bg-[#D4A459]/35 hover:bg-[#D4A459]/50 backdrop-blur-sm border border-[#F5D37B]/30 text-[#FCE9BE] text-xs font-semibold transition-colors">
-                            New Pair ↻
+                        <button id="newRandomBtn" type="button" class="hidden ml-auto px-2.5 py-1 rounded-lg bg-[#D4A459]/35 hover:bg-[#D4A459]/50 backdrop-blur-sm border border-[#F5D37B]/35 text-[#FCE9BE] text-xs font-semibold transition-colors">
+                            New Lore ↻
                         </button>
                     </div>
                 </div>
 
-                <!-- Right: Clickable To Target Brief Card (Opens Target Dossier) -->
-                <button id="targetBriefCardBtn" type="button" class="md:col-span-7 text-left relative rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] hover:border-[#8F342A]/70 dark:hover:border-[#D97568]/70 p-4 catalog-card transition-all group">
+                <!-- Right: Clickable Fated Tome Brief Card (Opens Grimoire Dossier) -->
+                <button id="targetBriefCardBtn" type="button" class="md:col-span-7 text-left relative rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#C9B798] dark:border-[#463729] hover:border-[#8F342A]/80 dark:hover:border-[#D97568]/80 p-4 catalog-card transition-all group">
                     <!-- Pixel Burgundy Ribbon Bookmark -->
                     <svg class="pixel-art absolute -top-1 right-4 w-4 h-6 pointer-events-none" viewBox="0 0 8 12" fill="none" aria-hidden="true">
                         <rect x="0" y="0" width="8" height="10" fill="#8F342A"/>
@@ -2104,8 +2154,8 @@
                         <img id="hudTargetThumb" src="" alt="" referrerpolicy="no-referrer" class="hidden w-14 h-14 rounded-xl object-cover border border-[#DDD2C0] dark:border-[#3A2F25] shrink-0 bg-[#EFE7D8] dark:bg-[#261E18]">
                         <span class="min-w-0 flex-1 block">
                             <span class="flex items-center gap-2">
-                                <span class="text-[10px] font-mono uppercase tracking-widest text-[#8F342A] dark:text-[#E08A7E] font-bold">To Target</span>
-                                <span class="text-[10px] font-mono text-[#8A7967] dark:text-[#9E8E7B] group-hover:text-[#8F342A] dark:group-hover:text-[#E08A7E] transition-colors">Inspect ↗</span>
+                                <span class="text-[10px] font-mono uppercase tracking-widest text-[#8F342A] dark:text-[#E08A7E] font-bold">✦ Fated Tome</span>
+                                <span class="text-[10px] font-mono text-[#8A7967] dark:text-[#9E8E7B] group-hover:text-[#8F342A] dark:group-hover:text-[#E08A7E] transition-colors">Scry ↗</span>
                             </span>
                             <span id="hudTargetTitle" class="block font-serif text-xl sm:text-2xl font-semibold text-[#231B14] dark:text-[#F4EDE0] leading-tight truncate mt-0.5">Loading...</span>
                             <span id="hudTargetBrief" class="block text-xs text-[#635344] dark:text-[#B8A994] line-clamp-2 mt-1 leading-relaxed"></span>
@@ -2114,24 +2164,24 @@
                 </button>
             </div>
 
-            <!-- Breadcrumb Trail -->
-            <div id="pathTrailContainer" class="pointer-events-auto rounded-xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] px-3.5 py-2 flex items-center gap-1.5 overflow-x-auto text-xs"></div>
+            <!-- Arcane Thread Breadcrumb Trail -->
+            <div id="pathTrailContainer" class="pointer-events-auto rounded-xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#C9B798] dark:border-[#463729] px-3.5 py-2 flex items-center gap-1.5 overflow-x-auto text-xs"></div>
 
-            <!-- Collapsible Multiplayer Live Race Leaderboard -->
-            <div id="mpLiveBar" class="hidden pointer-events-auto rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#8F342A]/35 dark:border-[#B04539]/45 overflow-hidden catalog-card">
+            <!-- Collapsible Multiplayer Live Duel Leaderboard -->
+            <div id="mpLiveBar" class="hidden pointer-events-auto rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#8F342A]/45 dark:border-[#B04539]/55 overflow-hidden catalog-card">
                 <button id="mpLiveToggleBtn" type="button" class="w-full px-4 py-2.5 flex items-center justify-between text-xs font-mono">
                     <span class="flex items-center gap-2 font-bold text-[#8F342A] dark:text-[#E08A7E]">
                         <span class="w-2 h-2 rounded-full bg-[#8F342A] animate-pulse"></span>
-                        <span>LIVE RACE</span>
+                        <span>LIVE DUEL</span>
                         <span id="mpLiveRoomBadge" class="px-1.5 py-0.5 rounded bg-[#EFE7D8] dark:bg-[#2A211A] text-[#4A3D31] dark:text-[#D9CCB8]">------</span>
                     </span>
-                    <span id="mpLiveSummaryText" class="text-[#736353] dark:text-[#A89882]">Standings ▾</span>
+                    <span id="mpLiveSummaryText" class="text-[#736353] dark:text-[#A89882]">Rankings ▾</span>
                 </button>
                 <div id="mpLiveStandingsBody" class="px-4 pb-3 pt-1 border-t border-[#E5DBC8] dark:border-[#352A21] space-y-1.5"></div>
             </div>
 
-            <!-- Main Wikipedia Article Card -->
-            <article id="articleCard" class="pointer-events-auto rounded-3xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#DDD2C0] dark:border-[#3A2F25] overflow-hidden catalog-card">
+            <!-- Main Wikipedia Tome Card (Article Hero Thumbnail Preserved Exactly) -->
+            <article id="articleCard" class="pointer-events-auto grimoire-frame rounded-3xl bg-[#FBF8F1]/95 dark:bg-[#1B1510]/95 backdrop-blur-md border border-[#C9B798] dark:border-[#463729] overflow-hidden catalog-card">
 
                 <!-- Compact Horizontal Article Header -->
                 <div class="px-4 sm:px-6 py-4 border-b border-[#E5DBC8] dark:border-[#322820] flex items-center gap-3.5 sm:gap-4 bg-[#F7F2E8]/90 dark:bg-[#211A14]/90">
@@ -2164,14 +2214,14 @@
                     </div>
                 </div>
 
-                <!-- Slim Cross-Reference Link Search Toolbar -->
+                <!-- Slim Arcane Passage Search Toolbar -->
                 <div class="px-4 sm:px-6 py-2.5 border-b border-[#E5DBC8] dark:border-[#322820] bg-[#FBF8F1]/90 dark:bg-[#19130F]/90">
                     <div class="flex items-center gap-2">
                         <div class="relative flex-1">
                             <svg class="w-4 h-4 text-[#8A7967] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
                             </svg>
-                            <input id="linkSearchInput" type="text" placeholder="Search links in this entry..." class="w-full pl-9 pr-8 py-1.5 rounded-xl bg-[#F4EFE6] dark:bg-[#251E18] border border-[#DDD2C0] dark:border-[#3A2F25] focus:border-[#235347] dark:focus:border-[#79CBB3] focus:outline-none text-xs sm:text-sm text-[#231B14] dark:text-[#F4EDE0]">
+                            <input id="linkSearchInput" type="text" placeholder="Scry passages within this tome..." class="w-full pl-9 pr-8 py-1.5 rounded-xl bg-[#F4EFE6] dark:bg-[#251E18] border border-[#DDD2C0] dark:border-[#3A2F25] focus:border-[#235347] dark:focus:border-[#79CBB3] focus:outline-none text-xs sm:text-sm text-[#231B14] dark:text-[#F4EDE0]">
                             <button id="clearSearchBtn" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-[#736353] hover:text-[#231B14] dark:hover:text-white text-xs px-1">✕</button>
                         </div>
                         <span id="searchMatchCount" class="hidden font-mono text-[11px] text-[#235347] dark:text-[#79CBB3] font-semibold shrink-0"></span>
@@ -2196,14 +2246,14 @@
     </main>
 
     <!-- =========================================================
-         MODAL 1: TARGET DOSSIER (CLICKING "TO TARGET" BRIEF)
+         MODAL 1: FATED GRIMOIRE DOSSIER (CLICKING "FATED TOME")
          ========================================================= -->
     <div id="targetDossierModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="modal-pop w-full max-w-lg max-h-[84vh] flex flex-col rounded-3xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#DDD2C0] dark:border-[#3A2F25] shadow-2xl overflow-hidden">
+        <div class="modal-pop grimoire-frame w-full max-w-lg max-h-[84vh] flex flex-col rounded-3xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#C9B798] dark:border-[#463729] shadow-2xl overflow-hidden">
             <div class="px-5 py-4 border-b border-[#E5DBC8] dark:border-[#322820] flex items-center justify-between gap-3">
                 <div>
-                    <span class="text-[10px] font-mono uppercase tracking-widest text-[#8F342A] dark:text-[#E08A7E] font-bold">Target Dossier · Archive VII</span>
-                    <h2 id="dossierTitle" class="font-serif text-2xl font-semibold text-[#231B14] dark:text-[#F4EDE0] leading-tight">Target</h2>
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-[#8F342A] dark:text-[#E08A7E] font-bold">✦ Fated Grimoire · Archive VII</span>
+                    <h2 id="dossierTitle" class="font-serif text-2xl font-semibold text-[#231B14] dark:text-[#F4EDE0] leading-tight">Fated Tome</h2>
                 </div>
                 <button id="closeDossierBtn" type="button" class="p-2 rounded-xl hover:bg-[#EFE7D8] dark:hover:bg-[#2B221B] text-[#736353] dark:text-[#A89882]">✕</button>
             </div>
@@ -2218,7 +2268,7 @@
                     </div>
                 </div>
                 <div id="dossierCategoriesWrap" class="hidden pt-3 border-t border-[#E5DBC8] dark:border-[#322820]">
-                    <div class="text-[10px] font-mono uppercase tracking-widest text-[#736353] dark:text-[#A89882] mb-2">Catalog Subjects</div>
+                    <div class="text-[10px] font-mono uppercase tracking-widest text-[#736353] dark:text-[#A89882] mb-2">Arcane Disciplines</div>
                     <div id="dossierCategoriesList" class="flex flex-wrap gap-1.5"></div>
                 </div>
             </div>
@@ -2226,14 +2276,14 @@
     </div>
 
     <!-- =========================================================
-         MODAL 2: VICTORY & DAILY STANDING PERCENTILE GRAPH
+         MODAL 2: VICTORY & ORACLE STANDING PERCENTILE GRAPH
          ========================================================= -->
     <div id="victoryModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="modal-pop w-full max-w-lg my-auto rounded-3xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#DDD2C0] dark:border-[#3A2F25] p-5 sm:p-6 shadow-2xl space-y-5">
+        <div class="modal-pop grimoire-frame w-full max-w-lg my-auto rounded-3xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#C9B798] dark:border-[#463729] p-5 sm:p-6 shadow-2xl space-y-5">
             <div class="flex items-start justify-between gap-3">
                 <div>
-                    <span id="victoryBadge" class="text-[10px] font-mono uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#235347]/15 dark:bg-[#79CBB3]/15 text-[#235347] dark:text-[#8CD4BE] font-bold">Connection Forged</span>
-                    <h2 id="victoryHeadline" class="font-serif text-3xl font-semibold text-[#231B14] dark:text-[#F4EDE0] mt-1">Entry Reached</h2>
+                    <span id="victoryBadge" class="text-[10px] font-mono uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#235347]/15 dark:bg-[#79CBB3]/15 text-[#235347] dark:text-[#8CD4BE] font-bold">✦ Tether Bound</span>
+                    <h2 id="victoryHeadline" class="font-display text-2xl sm:text-3xl font-bold text-[#231B14] dark:text-[#F4EDE0] mt-1">Tome Unsealed</h2>
                 </div>
                 <button id="closeVictoryBtn" type="button" class="p-2 rounded-xl hover:bg-[#EFE7D8] dark:hover:bg-[#2B221B] text-[#736353] dark:text-[#A89882]">✕</button>
             </div>
@@ -2241,11 +2291,11 @@
             <!-- Score Summary Row -->
             <div class="grid grid-cols-2 gap-3">
                 <div class="rounded-2xl bg-[#F4EFE6] dark:bg-[#251D17] border border-[#E2D8C5] dark:border-[#362C23] p-3.5 text-center">
-                    <div class="text-[10px] font-mono uppercase tracking-widest text-[#736353] dark:text-[#A89882]">Hops</div>
+                    <div class="text-[10px] font-mono uppercase tracking-widest text-[#736353] dark:text-[#A89882]">Leaps</div>
                     <div id="victoryHops" class="font-mono text-2xl font-bold text-[#235347] dark:text-[#79CBB3] mt-0.5">0</div>
                 </div>
                 <div class="rounded-2xl bg-[#F4EFE6] dark:bg-[#251D17] border border-[#E2D8C5] dark:border-[#362C23] p-3.5 text-center">
-                    <div class="text-[10px] font-mono uppercase tracking-widest text-[#736353] dark:text-[#A89882]">Time</div>
+                    <div class="text-[10px] font-mono uppercase tracking-widest text-[#736353] dark:text-[#A89882]">Hourglass</div>
                     <div id="victoryTime" class="font-mono text-2xl font-bold text-[#231B14] dark:text-[#F4EDE0] mt-0.5">00:00</div>
                 </div>
             </div>
@@ -2254,7 +2304,7 @@
             <div id="dailyStandingBlock" class="hidden rounded-2xl bg-[#F4EFE6] dark:bg-[#241C16] border border-[#DDD2C0] dark:border-[#3A2F25] p-4 space-y-3">
                 <div class="flex items-center justify-between gap-2">
                     <div>
-                        <div class="text-[10px] font-mono uppercase tracking-widest text-[#8A7967] dark:text-[#A89882]">Daily Standing</div>
+                        <div class="text-[10px] font-mono uppercase tracking-widest text-[#8A7967] dark:text-[#A89882]">Oracle Standing</div>
                         <div id="standingRankTitle" class="font-serif text-xl font-semibold text-[#231B14] dark:text-[#F4EDE0]">Keeper of the Archive</div>
                     </div>
                     <span id="standingPercentilePill" class="px-3 py-1 rounded-full bg-[#235347] text-[#FBF8F1] font-mono text-xs font-bold">Top 10%</span>
@@ -2262,58 +2312,58 @@
 
                 <div class="grid grid-cols-3 gap-2 text-center font-mono text-xs">
                     <div class="rounded-xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#E5DBC8] dark:border-[#322820] py-2">
-                        <div class="text-[9px] uppercase text-[#8A7967]">Daily Avg</div>
-                        <div id="standingAvgHops" class="font-bold text-[#231B14] dark:text-[#F4EDE0] mt-0.5">5.2 hops</div>
+                        <div class="text-[9px] uppercase text-[#8A7967]">Guild Avg</div>
+                        <div id="standingAvgHops" class="font-bold text-[#231B14] dark:text-[#F4EDE0] mt-0.5">5.2 leaps</div>
                     </div>
                     <div class="rounded-xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#E5DBC8] dark:border-[#322820] py-2">
                         <div class="text-[9px] uppercase text-[#8A7967]">Avg Time</div>
                         <div id="standingAvgTime" class="font-bold text-[#231B14] dark:text-[#F4EDE0] mt-0.5">01:38</div>
                     </div>
                     <div class="rounded-xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#E5DBC8] dark:border-[#322820] py-2">
-                        <div class="text-[9px] uppercase text-[#8A7967]">Readers</div>
+                        <div class="text-[9px] uppercase text-[#8A7967]">Mages</div>
                         <div id="standingReadersCount" class="font-bold text-[#231B14] dark:text-[#F4EDE0] mt-0.5">312</div>
                     </div>
                 </div>
 
                 <!-- Smooth SVG Percentile Distribution Graph -->
                 <div class="pt-1">
-                    <svg id="percentileGraphSvg" class="w-full h-28 overflow-visible" viewBox="0 0 320 96" aria-label="Daily Percentile Distribution Graph"></svg>
+                    <svg id="percentileGraphSvg" class="w-full h-28 overflow-visible" viewBox="0 0 320 96" aria-label="Oracle Standing Distribution Graph"></svg>
                 </div>
             </div>
 
-            <!-- Verified Path -->
+            <!-- Verified Arcane Thread -->
             <div class="rounded-2xl bg-[#F4EFE6] dark:bg-[#251D17] border border-[#E2D8C5] dark:border-[#362C23] p-3.5">
-                <div class="text-[10px] font-mono uppercase tracking-widest text-[#736353] dark:text-[#A89882] mb-2">Path</div>
+                <div class="text-[10px] font-mono uppercase tracking-widest text-[#736353] dark:text-[#A89882] mb-2">Arcane Thread</div>
                 <div id="victoryPathChain" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
             </div>
 
             <!-- Action Buttons -->
             <div class="flex flex-col sm:flex-row gap-2.5">
-                <button id="copyShareBtn" type="button" class="tactile-btn flex-1 py-2.5 px-4 rounded-xl bg-[#235347] hover:bg-[#1B4238] text-[#FBF8F1] font-semibold text-sm">
-                    Share Result
+                <button id="copyShareBtn" type="button" class="tactile-btn flex-1 py-2.5 px-4 rounded-xl bg-[#235347] hover:bg-[#1B4238] border border-[#C89B4F]/45 text-[#FBF8F1] font-semibold text-sm">
+                    Inscribe &amp; Share
                 </button>
-                <button id="victoryRandomBtn" type="button" class="tactile-btn flex-1 py-2.5 px-4 rounded-xl bg-[#EFE7D8] hover:bg-[#E4D9C4] dark:bg-[#2A211A] dark:hover:bg-[#352A21] border border-[#DDD2C0] dark:border-[#3A2F25] text-[#231B14] dark:text-[#F4EDE0] font-semibold text-sm">
-                    Random Run →
+                <button id="victoryRandomBtn" type="button" class="tactile-btn flex-1 py-2.5 px-4 rounded-xl bg-[#EFE7D8] hover:bg-[#E4D9C4] dark:bg-[#2A211A] dark:hover:bg-[#352A21] border border-[#C9B798] dark:border-[#463729] text-[#231B14] dark:text-[#F4EDE0] font-semibold text-sm">
+                    Arcane Drift →
                 </button>
             </div>
         </div>
     </div>
 
     <!-- =========================================================
-         MODAL 3: MULTIPLAYER COUNTDOWN & RACE PODIUM
+         MODAL 3: MULTIPLAYER COUNTDOWN & SANCTUM PODIUM
          ========================================================= -->
     <div id="mpCountdownOverlay" class="hidden fixed inset-0 z-[70] bg-black/70 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center">
-        <div class="text-xs font-mono uppercase tracking-[0.28em] text-[#D4A459] mb-2">Synchronizing Reading Room</div>
+        <div class="text-xs font-mono uppercase tracking-[0.28em] text-[#D4A459] mb-2">✦ Attuning the Sanctum ✦</div>
         <div id="mpCountdownPair" class="font-serif text-2xl sm:text-3xl text-[#FBF8F1] mb-6"></div>
-        <div id="mpCountdownNumber" class="font-serif text-8xl sm:text-9xl font-semibold text-[#F8E2A6]">3</div>
+        <div id="mpCountdownNumber" class="font-display text-8xl sm:text-9xl font-bold text-[#F8E2A6]">3</div>
     </div>
 
     <div id="mpPodiumModal" class="hidden fixed inset-0 z-[65] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="modal-pop w-full max-w-lg my-auto rounded-3xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#DDD2C0] dark:border-[#3A2F25] p-5 sm:p-6 shadow-2xl space-y-5">
+        <div class="modal-pop grimoire-frame w-full max-w-lg my-auto rounded-3xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#C9B798] dark:border-[#463729] p-5 sm:p-6 shadow-2xl space-y-5">
             <div class="flex items-start justify-between gap-2">
                 <div>
-                    <span class="text-[10px] font-mono uppercase tracking-widest text-[#8F342A] dark:text-[#E08A7E] font-bold">Reading Room Podium</span>
-                    <h2 class="font-serif text-3xl font-semibold text-[#231B14] dark:text-[#F4EDE0] mt-0.5">Race Complete</h2>
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-[#8F342A] dark:text-[#E08A7E] font-bold">✦ Sanctum Podium</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#231B14] dark:text-[#F4EDE0] mt-0.5">Duel Concluded</h2>
                 </div>
                 <button id="closePodiumBtn" type="button" class="p-2 rounded-xl hover:bg-[#EFE7D8] dark:hover:bg-[#2B221B] text-[#736353]">✕</button>
             </div>
@@ -2321,21 +2371,21 @@
             <div id="mpPodiumList" class="space-y-2.5"></div>
 
             <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-                <button id="mpCopyResultsBtn" type="button" class="tactile-btn flex-1 py-2.5 px-4 rounded-xl bg-[#EFE7D8] dark:bg-[#2A211A] border border-[#DDD2C0] dark:border-[#3A2F25] text-xs font-mono font-semibold text-[#231B14] dark:text-[#F4EDE0]">
-                    Copy Results
+                <button id="mpCopyResultsBtn" type="button" class="tactile-btn flex-1 py-2.5 px-4 rounded-xl bg-[#EFE7D8] dark:bg-[#2A211A] border border-[#C9B798] dark:border-[#463729] text-xs font-mono font-semibold text-[#231B14] dark:text-[#F4EDE0]">
+                    Copy Chronicle
                 </button>
-                <button id="mpNextRoundBtn" type="button" class="hidden tactile-btn flex-1 py-2.5 px-4 rounded-xl bg-[#235347] hover:bg-[#1B4238] text-[#FBF8F1] font-semibold text-sm">
-                    Next Round →
+                <button id="mpNextRoundBtn" type="button" class="hidden tactile-btn flex-1 py-2.5 px-4 rounded-xl bg-[#235347] hover:bg-[#1B4238] border border-[#C89B4F]/45 text-[#FBF8F1] font-semibold text-sm">
+                    Next Duel →
                 </button>
                 <button id="mpReturnLobbyBtn" type="button" class="tactile-btn flex-1 py-2.5 px-4 rounded-xl bg-[#8F342A] hover:bg-[#752920] text-[#FBF8F1] font-semibold text-sm">
-                    Lobby
+                    Sanctum
                 </button>
             </div>
         </div>
     </div>
 
     <!-- =========================================================
-         MODAL 4: IMAGE LIGHTBOX & HOW TO PLAY
+         MODAL 4: IMAGE LIGHTBOX & TOME OF RULES
          ========================================================= -->
     <div id="lightboxModal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
         <div class="modal-pop relative max-w-3xl w-full flex flex-col items-center gap-3">
@@ -2346,16 +2396,19 @@
     </div>
 
     <div id="helpModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="modal-pop w-full max-w-md rounded-3xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#DDD2C0] dark:border-[#3A2F25] p-6 shadow-2xl space-y-4">
+        <div class="modal-pop grimoire-frame w-full max-w-md rounded-3xl bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#C9B798] dark:border-[#463729] p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
-                <h2 class="font-serif text-2xl font-semibold text-[#231B14] dark:text-[#F4EDE0]">How to Play</h2>
+                <div>
+                    <div class="text-[10px] font-mono uppercase tracking-widest text-[#9E6A2C] dark:text-[#D4A459] font-bold">✦ Academy Codex</div>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-[#231B14] dark:text-[#F4EDE0]">Tome of Rules</h2>
+                </div>
                 <button id="closeHelpBtn" type="button" class="p-1.5 rounded-xl hover:bg-[#EFE7D8] dark:hover:bg-[#2B221B] text-[#736353]">✕</button>
             </div>
             <ol class="space-y-2.5 text-sm text-[#3A2F25] dark:text-[#D9CCB8] list-decimal list-inside leading-relaxed">
-                <li>Begin on the starting Wikipedia entry and navigate strictly through highlighted cross-reference links.</li>
-                <li>Click the <strong>To Target</strong> card anytime to inspect its archival dossier and subject clues.</li>
-                <li>Use the search bar above the prose to quickly list or locate links on long articles.</li>
-                <li>Complete the Daily Tether to see how your hops and time rank against the daily average.</li>
+                <li>Begin upon the <strong>Origin Tome</strong> and traverse the archive strictly through highlighted cross-reference passages.</li>
+                <li>Click the <strong>Fated Tome</strong> card anytime to scry its archival dossier and discipline clues.</li>
+                <li>Use the scrying bar above the prose to filter or focus passages inside lengthy entries.</li>
+                <li>Seal the <strong>Daily Trial</strong> in the fewest leaps to earn your Oracle Standing—perhaps even <em>1-in-a-Krillion</em>.</li>
             </ol>
             <p class="pt-3 border-t border-[#E5DBC8] dark:border-[#322820] text-xs italic text-[#7A6958] dark:text-[#9E8E7B] text-center">
                 “Connections are forged by patience, I suppose.”
@@ -2821,16 +2874,16 @@
 
         function refreshStartScreen() {
             const daily = getDailyPair();
-            document.getElementById('hubDailyVolBadge').textContent = `VOL. #${daily.number}`;
+            document.getElementById('hubDailyVolBadge').textContent = `SCROLL #${daily.number}`;
             document.getElementById('hubDailyDate').textContent = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
             document.getElementById('hubDailyStart').textContent = daily.start;
             document.getElementById('hubDailyTarget').textContent = daily.target;
-            document.getElementById('hubStreakBadge').textContent = `Streak: ${progress.streak}`;
+            document.getElementById('hubStreakBadge').textContent = `✦ Flame: ${progress.streak}`;
 
             const solvedToday = Boolean(progress.dailyResults[daily.dateKey]);
             document.getElementById('hubCompletedBadge').classList.toggle('hidden', !solvedToday);
             document.getElementById('hubViewDailyStatsBtn').classList.toggle('hidden', !solvedToday);
-            document.getElementById('hubPlayDailyLabel').textContent = solvedToday ? 'Replay Daily Tether' : 'Play Daily Tether';
+            document.getElementById('hubPlayDailyLabel').textContent = solvedToday ? 'Revisit Daily Trial' : 'Unseal Daily Trial';
 
             loadHubDailyThumbs(daily);
         }
@@ -2899,13 +2952,13 @@
             state.elapsedSeconds = 0;
             state.won = false;
 
-            const badgeLabels = { daily: `DAILY #${getDailyNumber()}`, random: 'RANDOM', custom: 'CUSTOM', multiplayer: 'RACE' };
-            document.getElementById('hudModeBadge').textContent = badgeLabels[mode] || 'RUN';
+            const badgeLabels = { daily: `SCROLL #${getDailyNumber()}`, random: 'ARCANE DRIFT', custom: 'CUSTOM SPELL', multiplayer: 'DUEL HALL' };
+            document.getElementById('hudModeBadge').textContent = badgeLabels[mode] || 'QUEST';
             document.getElementById('hudStartTitle').textContent = state.startTitle;
             document.getElementById('hudStartThumb').classList.add('hidden');
             document.getElementById('hudStartScrim')?.classList.add('hidden');
             document.getElementById('hudTargetTitle').textContent = state.targetTitle;
-            document.getElementById('hudTargetBrief').textContent = 'Fetching archival brief...';
+            document.getElementById('hudTargetBrief').textContent = 'Scrying archival brief...';
             document.getElementById('hudTargetThumb').classList.add('hidden');
             document.getElementById('hudHops').textContent = '0';
             document.getElementById('hudTimer').textContent = '00:00';
@@ -2995,7 +3048,7 @@
                 }
             } catch (e) {
                 if (reqId !== state.briefRequestId) return;
-                document.getElementById('hudTargetBrief').textContent = 'Reach this Wikipedia entry through internal links.';
+                document.getElementById('hudTargetBrief').textContent = 'Traverse connected passages to unseal this fated tome.';
             }
         }
 
@@ -3073,8 +3126,8 @@
             } catch (err) {
                 if (reqId !== state.navRequestId) return;
                 console.error(err);
-                showToast('Could not load that Wikipedia entry.');
-                document.getElementById('articleContent').innerHTML = `<p class="text-sm text-[#8F342A] dark:text-[#E08A7E]">Unable to fetch this entry. Try going back or selecting another link.</p>`;
+                showToast('That archival tome could not be unsealed.');
+                document.getElementById('articleContent').innerHTML = `<p class="text-sm text-[#8F342A] dark:text-[#E08A7E]">Unable to summon this tome. Rewind or choose another passage.</p>`;
             } finally {
                 if (reqId === state.navRequestId) {
                     document.getElementById('articleLoading').classList.add('hidden');
@@ -3202,12 +3255,12 @@
 
             matches.forEach(m => m.elements.forEach(el => el.classList.add('wiki-link-highlight')));
 
-            countBadge.textContent = `${matches.length} link${matches.length === 1 ? '' : 's'}`;
+            countBadge.textContent = `${matches.length} passage${matches.length === 1 ? '' : 's'}`;
             countBadge.classList.remove('hidden');
             panel.classList.remove('hidden');
 
             if (!matches.length) {
-                panel.innerHTML = `<div class="px-3.5 py-3 text-xs font-mono text-[#736353] dark:text-[#A89882]">No matching links on this page.</div>`;
+                panel.innerHTML = `<div class="px-3.5 py-3 text-xs font-mono text-[#736353] dark:text-[#A89882]">No matching passages in this tome.</div>`;
                 return;
             }
 
@@ -3222,7 +3275,7 @@
                             ${occBadge}
                         </button>
                         <button type="button" data-search-locate="${i}" class="shrink-0 px-2 py-1 rounded-lg bg-[#FBF8F1] dark:bg-[#1B1510] border border-[#D8CCB8] dark:border-[#3D3127] text-[10px] font-mono text-[#594B3D] dark:text-[#C4B5A0] hover:border-[#235347]">
-                            Locate
+                            Scry
                         </button>
                     </div>
                 `;
@@ -3302,12 +3355,14 @@
 
             const beatPct = Math.max(1, Math.min(99, Math.round((worseCount / total) * 100)));
             const topPct = Math.max(1, 100 - beatPct);
+            const isKrillion = topPct <= 2 || (playerHops <= 2 && topPct <= 5);
 
-            let rankTitle = 'Novice Seeker';
-            if (topPct <= 5) rankTitle = 'Keeper of the Archive';
-            else if (topPct <= 15) rankTitle = 'Pleiades Scholar';
-            else if (topPct <= 35) rankTitle = 'Sage Candidate';
-            else if (topPct <= 60) rankTitle = 'Archive Scribe';
+            let rankTitle = 'Wandering Apprentice';
+            if (isKrillion) rankTitle = '1-in-a-Krillion Archmage';
+            else if (topPct <= 8) rankTitle = 'Keeper of the Forbidden Archive';
+            else if (topPct <= 18) rankTitle = 'Pleiades Starweaver';
+            else if (topPct <= 38) rankTitle = 'Grand Sage Candidate';
+            else if (topPct <= 65) rankTitle = 'Runic Scribe';
 
             return {
                 avgHops: avgHops.toFixed(1),
@@ -3315,6 +3370,7 @@
                 readersCount: total,
                 beatPct,
                 topPct,
+                isKrillion,
                 rankTitle,
                 playerHops,
                 avgHopsNum: avgHops
@@ -3365,12 +3421,12 @@
                 <path d="${fullAreaD}" fill="url(#beatGrad)" clip-path="url(#beatClip)"/>
                 <path d="${lineD}" fill="none" stroke="#235347" stroke-width="2" stroke-linecap="round"/>
                 <line x1="${avgX.toFixed(1)}" y1="${topY - 2}" x2="${avgX.toFixed(1)}" y2="${baseY}" stroke="#B4843E" stroke-width="1.2" stroke-dasharray="3 2.5"/>
-                <text x="${avgX.toFixed(1)}" y="${baseY + 13}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#8A7967">AVG</text>
+                <text x="${avgX.toFixed(1)}" y="${baseY + 13}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#8A7967">GUILD AVG</text>
                 <line x1="${youX.toFixed(1)}" y1="${youY.toFixed(1)}" x2="${youX.toFixed(1)}" y2="${baseY}" stroke="#8F342A" stroke-width="1.8"/>
                 <circle cx="${youX.toFixed(1)}" cy="${youY.toFixed(1)}" r="4.2" fill="#8F342A" stroke="#FBF8F1" stroke-width="1.6"/>
                 <text x="${Math.max(28, Math.min(W - 28, youX)).toFixed(1)}" y="${Math.max(11, youY - 8).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#8F342A">YOU</text>
-                <text x="${padL}" y="${baseY + 13}" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#9E8E7B">More Hops</text>
-                <text x="${W - padR}" y="${baseY + 13}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#9E8E7B">Fewer Hops</text>
+                <text x="${padL}" y="${baseY + 13}" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#9E8E7B">More Leaps</text>
+                <text x="${W - padR}" y="${baseY + 13}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#9E8E7B">Fewer Leaps</text>
             `;
         }
 
@@ -3430,8 +3486,8 @@
         }
 
         function showVictoryModal(res) {
-            document.getElementById('victoryBadge').textContent = res.mode === 'daily' ? `DAILY VOL. #${getDailyNumber()}` : 'CONNECTION FORGED';
-            document.getElementById('victoryHeadline').textContent = res.standing ? res.standing.rankTitle : 'Entry Reached';
+            document.getElementById('victoryBadge').textContent = res.mode === 'daily' ? `✦ SCROLL #${getDailyNumber()} SEALED` : '✦ TETHER BOUND';
+            document.getElementById('victoryHeadline').textContent = res.standing ? res.standing.rankTitle : 'Tome Unsealed';
             document.getElementById('victoryHops').textContent = res.hops;
             document.getElementById('victoryTime').textContent = formatTime(res.seconds);
 
@@ -3443,8 +3499,15 @@
             if (res.standing) {
                 standingBlock.classList.remove('hidden');
                 document.getElementById('standingRankTitle').textContent = res.standing.rankTitle;
-                document.getElementById('standingPercentilePill').textContent = `Top ${res.standing.topPct}%`;
-                document.getElementById('standingAvgHops').textContent = `${res.standing.avgHops} hops`;
+                const pillEl = document.getElementById('standingPercentilePill');
+                if (res.standing.isKrillion) {
+                    pillEl.textContent = '✦ 1-in-a-Krillion';
+                    pillEl.className = 'px-3 py-1 rounded-full krillion-pill font-mono text-xs font-extrabold tracking-wide';
+                } else {
+                    pillEl.textContent = `Top ${res.standing.topPct}%`;
+                    pillEl.className = 'px-3 py-1 rounded-full bg-[#235347] text-[#FBF8F1] font-mono text-xs font-bold';
+                }
+                document.getElementById('standingAvgHops').textContent = `${res.standing.avgHops} leaps`;
                 document.getElementById('standingAvgTime').textContent = formatTime(res.standing.avgSec);
                 document.getElementById('standingReadersCount').textContent = res.standing.readersCount;
                 renderPercentileGraph(res.standing);
@@ -3523,7 +3586,7 @@
             list.innerHTML = arr.map(p => `
                 <div class="px-3.5 py-2 rounded-xl bg-[#F4EFE6] dark:bg-[#241C16] border border-[#E2D8C5] dark:border-[#362C23] flex items-center justify-between text-xs">
                     <span class="font-semibold text-[#231B14] dark:text-[#F4EDE0]">${escapeHtml(p.name)} ${p.id === mp.myId ? '<span class="text-[#235347] dark:text-[#79CBB3] font-mono">(you)</span>' : ''}</span>
-                    <span class="font-mono text-[10px] text-[#736353] dark:text-[#A89882]">${p.isHost ? 'HOST' : 'READY'}</span>
+                    <span class="font-mono text-[10px] text-[#736353] dark:text-[#A89882]">${p.isHost ? 'ARCHMAGE' : 'ATTAINED'}</span>
                 </div>
             `).join('');
 
@@ -3537,9 +3600,9 @@
                 });
                 liveBody.innerHTML = sorted.map((p, idx) => `
                     <div class="flex items-center justify-between gap-2 text-xs font-mono">
-                        <span class="truncate text-[#231B14] dark:text-[#F4EDE0]">${idx + 1}. ${escapeHtml(p.name)} ${p.finished ? '✓' : ''}</span>
+                        <span class="truncate text-[#231B14] dark:text-[#F4EDE0]">${idx + 1}. ${escapeHtml(p.name)} ${p.finished ? '✦' : ''}</span>
                         <span class="text-[#736353] dark:text-[#A89882] truncate max-w-[140px]">${escapeHtml(p.currentArticle || '—')}</span>
-                        <span class="font-bold text-[#235347] dark:text-[#79CBB3] shrink-0">${p.hops || 0}h</span>
+                        <span class="font-bold text-[#235347] dark:text-[#79CBB3] shrink-0">${p.hops || 0}L</span>
                     </div>
                 `).join('');
             }
@@ -3547,13 +3610,13 @@
 
         function createMpRoom() {
             if (typeof Peer === 'undefined') {
-                showToast('Multiplayer service unavailable.');
+                showToast('Arcane relay is unavailable.');
                 return;
             }
             teardownPeer();
             mp.isHost = true;
             mp.roomCode = generateRoomCode();
-            mp.myName = document.getElementById('mpPlayerNameInput').value.trim() || 'Scholar';
+            mp.myName = document.getElementById('mpPlayerNameInput').value.trim() || 'Apprentice';
 
             const peerId = `tether-room-${mp.roomCode}`;
             mp.peer = new Peer(peerId);
@@ -3568,7 +3631,7 @@
                 document.getElementById('mpHostControls').classList.remove('hidden');
                 document.getElementById('mpGuestWaiting').classList.add('hidden');
                 renderMpPlayers();
-                showToast(`Reading room ${mp.roomCode} opened.`);
+                showToast(`Sanctum ${mp.roomCode} unsealed.`);
             });
 
             mp.peer.on('connection', (conn) => {
@@ -3586,22 +3649,22 @@
 
             mp.peer.on('error', () => {
                 teardownPeer();
-                showToast('Could not create room. Please retry.');
+                showToast('Could not open sanctum. Please retry.');
             });
         }
 
         function joinMpRoom(codeOverride) {
             if (typeof Peer === 'undefined') {
-                showToast('Multiplayer service unavailable.');
+                showToast('Arcane relay is unavailable.');
                 return;
             }
             const code = (codeOverride || document.getElementById('mpJoinCodeInput').value || '').trim().toUpperCase();
-            if (code.length < 4) { showToast('Enter a valid room code.'); return; }
+            if (code.length < 4) { showToast('Inscribe a valid sanctum sigil.'); return; }
             teardownPeer();
 
             mp.isHost = false;
             mp.roomCode = code;
-            mp.myName = document.getElementById('mpPlayerNameInput').value.trim() || 'Scholar';
+            mp.myName = document.getElementById('mpPlayerNameInput').value.trim() || 'Apprentice';
             mp.peer = new Peer();
 
             mp.peer.on('open', (id) => {
@@ -3616,18 +3679,18 @@
                     document.getElementById('mpRoomPanel').classList.remove('hidden');
                     document.getElementById('mpHostControls').classList.add('hidden');
                     document.getElementById('mpGuestWaiting').classList.remove('hidden');
-                    showToast(`Joined room ${code}.`);
+                    showToast(`Entered sanctum ${code}.`);
                 });
                 conn.on('data', (msg) => handleGuestMessage(msg));
                 conn.on('close', () => {
-                    showToast('Disconnected from room.');
+                    showToast('Severed from the sanctum.');
                     teardownPeer();
                 });
             });
 
             mp.peer.on('error', () => {
                 teardownPeer();
-                showToast('Room not found or unavailable.');
+                showToast('Sanctum sigil not found.');
             });
         }
 
@@ -3711,7 +3774,7 @@
                     numEl.textContent = String(count);
                     playTone(440 + (3 - count) * 60, 0.08, 'triangle', 0.05);
                 } else if (count === 0) {
-                    numEl.textContent = 'GO!';
+                    numEl.textContent = 'CAST!';
                     playTone(784, 0.16, 'triangle', 0.06);
                 } else {
                     clearInterval(iv);
@@ -3759,7 +3822,7 @@
                 <div class="rounded-2xl bg-[#F4EFE6] dark:bg-[#241C16] border border-[#DDD2C0] dark:border-[#3A2F25] p-3.5 space-y-1">
                     <div class="flex items-center justify-between text-sm font-semibold">
                         <span>${medals[i] || `${i + 1}.`} ${escapeHtml(p.name)}</span>
-                        <span class="font-mono text-xs text-[#235347] dark:text-[#79CBB3]">${p.finished ? `${p.hops} hops · ${formatTime(p.finishTime)}` : 'DNF'}</span>
+                        <span class="font-mono text-xs text-[#235347] dark:text-[#79CBB3]">${p.finished ? `${p.hops} leaps · ${formatTime(p.finishTime)}` : 'UNBOUND'}</span>
                     </div>
                     ${p.path && p.path.length ? `<div class="text-[11px] font-mono text-[#736353] dark:text-[#A89882] truncate">${p.path.map(escapeHtml).join(' → ')}</div>` : ''}
                 </div>
@@ -4577,8 +4640,8 @@
             byId_('launchCustomBtn').addEventListener('click', () => {
                 const s = byId_('customStartInput').value.trim();
                 const t = byId_('customTargetInput').value.trim();
-                if (!s || !t) { showToast('Enter both a start and a target entry.'); return; }
-                if (titlesMatch(s, t)) { showToast('Start and target must differ.'); return; }
+                if (!s || !t) { showToast('Name both an Origin Tome and a Fated Tome.'); return; }
+                if (titlesMatch(s, t)) { showToast('Origin and Fated tomes must differ.'); return; }
                 startGame({ mode: 'custom', start: s, target: t });
             });
             wireAutocomplete('customStartInput', 'customStartDropdown');
@@ -4592,7 +4655,7 @@
                 navigateToArticle(state.path[state.path.length - 1], { isStepBack: true });
             });
             byId_('restartRunBtn').addEventListener('click', () => {
-                if (state.mode === 'multiplayer') { showToast('Restart is disabled during a race.'); return; }
+                if (state.mode === 'multiplayer') { showToast('Reset is sealed during a duel.'); return; }
                 showToast('Returned to the starting point.');
                 startGame({ mode: state.mode, start: state.startTitle, target: state.targetCanonical || state.targetTitle });
             });
@@ -4641,9 +4704,9 @@
             byId_('copyShareBtn').addEventListener('click', () => {
                 const r = state.lastResult;
                 if (!r) return;
-                const head = r.mode === 'daily' ? `TETHER Vol. #${getDailyNumber()}` : 'TETHER';
-                let text = `${head}\n${r.start} → ${r.target}\n${r.hops} hops · ${formatTime(r.seconds)}`;
-                if (r.standing) text += ` · Top ${r.standing.topPct}%`;
+                const head = r.mode === 'daily' ? `✦ TETHER Scroll #${getDailyNumber()}` : '✦ TETHER · Arcane Archive';
+                let text = `${head}\n${r.start} → ${r.target}\n${r.hops} leaps · ${formatTime(r.seconds)}`;
+                if (r.standing) text += r.standing.isKrillion ? ` · ✦ 1-in-a-Krillion Archmage` : ` · ${r.standing.rankTitle} (Top ${r.standing.topPct}%)`;
                 text += `\n${'🟩'.repeat(Math.min(Math.max(1, r.hops), 20))}`;
                 try {
                     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -4654,19 +4717,19 @@
                 } catch (e) {
                     copyTextToClipboard(text);
                 }
-                showToast('Result copied to clipboard.');
+                showToast('Chronicle copied to clipboard.');
             });
 
             byId_('mpBackToHubBtn').addEventListener('click', () => { refreshStartScreen(); setView('hub'); });
             byId_('mpCreateRoomBtn').addEventListener('click', createMpRoom);
             byId_('mpJoinRoomBtn').addEventListener('click', () => joinMpRoom());
             byId_('mpJoinCodeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') joinMpRoom(); });
-            byId_('mpLeaveRoomBtn').addEventListener('click', () => { teardownPeer(); showToast('Left the room.'); });
-            byId_('mpCopyCodeBtn').addEventListener('click', () => { copyTextToClipboard(mp.roomCode); showToast('Room code copied.'); });
+            byId_('mpLeaveRoomBtn').addEventListener('click', () => { teardownPeer(); showToast('Departed the sanctum.'); });
+            byId_('mpCopyCodeBtn').addEventListener('click', () => { copyTextToClipboard(mp.roomCode); showToast('Sanctum sigil copied.'); });
             byId_('mpCopyLinkBtn').addEventListener('click', () => {
                 const link = `${location.origin === 'null' ? '' : location.origin}${location.pathname}?room=${mp.roomCode}`;
                 copyTextToClipboard(link);
-                showToast('Invite link copied.');
+                showToast('Summon link copied.');
             });
             document.querySelectorAll('.mp-mode-btn').forEach(b => b.addEventListener('click', () => setMpMode(b.dataset.mpMode)));
             byId_('mpStartRaceBtn').addEventListener('click', hostLaunchRace);
@@ -4680,9 +4743,9 @@
             });
             byId_('mpCopyResultsBtn').addEventListener('click', () => {
                 const res = byId_('mpPodiumList')._lastResults || [];
-                const text = 'TETHER Race\n' + res.map((p, i) => `${i + 1}. ${p.name} — ${p.finished ? `${p.hops} hops, ${formatTime(p.finishTime)}` : 'DNF'}`).join('\n');
+                const text = '✦ TETHER Duel Hall\n' + res.map((p, i) => `${i + 1}. ${p.name} — ${p.finished ? `${p.hops} leaps, ${formatTime(p.finishTime)}` : 'UNBOUND'}`).join('\n');
                 copyTextToClipboard(text);
-                showToast('Results copied.');
+                showToast('Duel chronicle copied.');
             });
 
             ['targetDossierModal', 'victoryModal', 'helpModal', 'lightboxModal', 'mpPodiumModal'].forEach(id => {
